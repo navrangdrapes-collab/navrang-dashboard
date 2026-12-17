@@ -61,9 +61,30 @@ function setup() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Navrang Drapes')
     .addItem('Set up / repair', 'setup')
+    .addItem('Reset owner login', 'resetOwnerLogin')
     .addItem('Sync Shopify now', 'syncShopify')
     .addItem('Send daily report now', 'sendDailyReport')
     .addToUi();
+}
+
+function resetOwnerLogin() {
+  var ui = SpreadsheetApp.getUi();
+  var owners = rows_('Users').filter(function (u) { return u.role === 'owner'; });
+  var current = owners.map(function (u) { return u.email; }).join(', ') || 'none';
+  var email = ui.prompt('Reset owner login', 'Current owner login ID(s): ' + current + '\n\nType the login ID (email) to use:', ui.ButtonSet.OK_CANCEL);
+  if (email.getSelectedButton() !== ui.Button.OK) return;
+  var id = email.getResponseText().trim().toLowerCase();
+  if (!id) { ui.alert('No login ID typed. Nothing changed.'); return; }
+  var pw = ui.prompt('Reset owner login', 'Type a new password for ' + id + ' (at least 8 characters):', ui.ButtonSet.OK_CANCEL);
+  if (pw.getSelectedButton() !== ui.Button.OK) return;
+  var p = pw.getResponseText();
+  if (p.length < 8) { ui.alert('Password too short. Nothing changed.'); return; }
+  var u = rows_('Users').filter(function (x) { return x.email === id; })[0];
+  if (u) { u.role = 'owner'; u.active = true; u.salt = uid_(); u.hash = hash_(u.salt, p); upsert_('Users', 'id', u); }
+  else createUser_(id, 'Owner', 'owner', p);
+  CacheService.getScriptCache().remove('fail:' + id);
+  audit_(null, 'resetOwnerLogin', id);
+  ui.alert('Done. Log in with ' + id + ' and the password you just typed.');
 }
 
 function installTriggers() {
