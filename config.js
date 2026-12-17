@@ -1,2 +1,1 @@
-// Paste your Apps Script web app URL here (Deploy > Manage deployments > Web app URL).
-window.NAVRANG_API = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
+window.NAVRANG_API = 'https://script.google.com/macros/s/AKfycbwjicHJxuvDFwpWARSMc01hqueemNj5NBSgJduNj46PAykzEbLsvzOSla_Z5gr-43Gn/exec';
