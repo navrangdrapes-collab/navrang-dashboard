@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navrang Drapes operations</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="x-search" content="An operations dashboard for an online saree shop: orders and dispatch pipeline, customer call tracker, stock ledger with purchase entry, return-to-origin photo log and an Instagram content planner. Owners also see ad spend, per-product profit, return losses and a profit and loss statement with emailed reports. Looks like a back-office admin panel with a dark side rail and coloured status badges.">
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#f5f5f5);--mut:light-dark(#5c5c5c,#a8a8a8);
+--line:light-dark(#e6e6e6,#2e2e2e);--soft:light-dark(#f5f5f5,#1a1a1a);--card:light-dark(#ffffff,#161616);
+--rail:#000000;--railInk:#f2f2f2;--rani:#9d542a;--raniInk:light-dark(#9d542a,#e0a27a);--mari:#d9a066;
+--ok:light-dark(#0f7a45,#4fd08c);--okBg:light-dark(#e3f6ec,#0f2c1d);--warn:light-dark(#9a5b00,#ffc35a);--warnBg:light-dark(#fff2d6,#2f2208);
+--bad:light-dark(#b3261e,#ff7b72);--badBg:light-dark(#fde7e5,#34120f);--info:light-dark(#1d4fa3,#8db4ff);--infoBg:light-dark(#e6eefc,#132241);
+--neu:light-dark(#4d4d4d,#cfcfcf);--neuBg:light-dark(#f0f0f0,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:26px}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;min-height:44px;font-weight:600}
+button.pri{background:#000;border-color:#000;color:#fff}:root[data-theme=dark] button.pri{background:#fff;color:#000;border-color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:#fff;color:#000;border-color:#fff}}
+button.sm{min-height:34px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+a{color:var(--raniInk)}
+pre,.scroll{overflow-x:auto}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.app.col{grid-template-columns:68px minmax(0,1fr)}
+nav{background:var(--rail);color:var(--railInk);position:sticky;top:0;height:100vh;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+nav .mark{width:38px;height:38px;flex:none;object-fit:contain}
+nav .brand b{font-weight:700;font-size:17px;line-height:1.1}
+nav .brand small{display:block;font-size:13px;opacity:.75}
+nav a{display:flex;align-items:center;gap:10px;color:var(--railInk);text-decoration:none;padding:9px 10px;border-radius:8px;font-weight:500;min-height:42px}
+nav a:hover{background:#ffffff14}
+nav a.on{background:var(--rani);color:#fff}
+nav a svg{flex:none;width:20px;height:20px}
+nav .sec{font-size:13px;opacity:.6;padding:12px 10px 4px}
+nav .lock{margin-left:auto;font-size:12px;opacity:.7}
+.app.col nav .t,.app.col nav .sec,.app.col nav .brand div,.app.col nav .lock{display:none}
+nav .foot{margin-top:auto;padding:10px;font-size:13px;opacity:.85}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;font-weight:500;background:transparent}
+.seg button.on{background:var(--rail);color:#fff}
+.top .search{flex:1 1 220px;max-width:380px}
+.top .who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+.main{padding:20px;max-width:1320px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:4px 0 18px}
+.head p{margin:6px 0 0;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}}
+@media(max-width:600px){.c3{grid-column:span 12}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin-bottom:10px}
+.kpi .l{font-size:14px;color:var(--mut)}.kpi .v{font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.kpi .s{font-size:14px;color:var(--mut)}
+.band{background:var(--rail);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pipe button{background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:10px;padding:10px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.pipe button.on{background:var(--rani);border-color:var(--rani)}
+.pipe b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.pipe span{font-size:13px;opacity:.85}
+.pipe .rto b{color:var(--mari)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;text-align:left;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:8px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.b{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--neuBg);color:var(--neu)}
+.b.ok{background:var(--okBg);color:var(--ok)}.b.warn{background:var(--warnBg);color:var(--warn)}.b.bad{background:var(--badBg);color:var(--bad)}.b.info{background:var(--infoBg);color:var(--info)}.b.rani{background:var(--rani);color:#fff}
+.mut{color:var(--mut)}.small{font-size:14px}.pos{color:var(--ok)}.neg{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(80px,180px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--rani)}
+.bar i.alt{background:var(--mari)}.bar i.g{background:var(--ok)}.bar i.r{background:var(--bad)}
+.empty{padding:26px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.alert{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.alert.warn{background:var(--warnBg);color:var(--warn)}.alert.bad{background:var(--badBg);color:var(--bad)}.alert.info{background:var(--infoBg);color:var(--info)}
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#000a}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog .fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){dialog .fx{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.req>span::after{content:" *";color:var(--raniInk)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500}.chk input{width:22px;min-height:22px}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;cursor:zoom-in;border:1px solid var(--line);background:var(--soft)}
+.thumb.lg{width:100%;height:160px}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:90vh;border-radius:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--rail);color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:15px;max-width:90vw}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .d{border:1px solid var(--line);border-radius:8px;min-height:110px;padding:4px;font-size:13px;background:var(--card)}
+.cal .d.today{border-color:var(--rani);border-width:2px}
+.cal .d.out{opacity:.45}
+.cal .dh{font-size:12px;color:var(--mut);padding:0 4px}
+.post{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:6px;padding:3px 6px;margin-top:3px;font-size:12px;min-height:0;font-weight:500;line-height:1.3}
+.post img{width:100%;height:46px;object-fit:cover;border-radius:4px;display:block;margin-bottom:2px}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.kan .col{background:var(--soft);border-radius:12px;padding:8px;min-height:160px}
+.kan .col h4{margin:2px 4px 8px;font-size:15px}
+.kc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:-1px}
+.wf{display:grid;gap:4px}
+.wf .r{display:grid;grid-template-columns:minmax(140px,260px) minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:15px}
+.wf .r.tot{font-weight:700;border-top:2px solid var(--ink);padding-top:6px}
+.wf .tr{position:relative;height:18px}
+.wf .tr i{position:absolute;top:0;height:18px;border-radius:3px}
+svg text{fill:var(--mut);font-size:12px}
+.lock-msg{padding:40px;text-align:center}
+.hide{display:none!important}
+@media(max-width:800px){.app,.app.col{grid-template-columns:minmax(0,1fr)}nav{position:fixed;z-index:20;left:0;width:250px;transform:translateX(-100%);transition:transform .2s}.app.open nav{transform:none}.app.col nav .t,.app.col nav .sec,.app.col nav .brand div{display:initial}.main{padding:14px}.top{padding:8px 14px}}
+#lock{position:fixed;inset:0;z-index:40;background:var(--rail);color:#fff;display:grid;place-items:center;padding:20px}
+#lock .box{width:min(380px,100%);display:grid;gap:12px;text-align:center}
+#lock input{text-align:center;font-size:26px;letter-spacing:.4em;background:#ffffff14;border-color:#ffffff40;color:#fff}
+#lock .err{color:#ffb3c9;min-height:1.4em;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="lock" class="hide" role="dialog" aria-modal="true" aria-label="Dashboard lock"></div>
+<div class="app" id="app">
+<nav id="nav" aria-label="Modules"></nav>
+<div>
+<div class="top">
+  <button class="sm" id="railBtn" aria-label="Collapse or open navigation">☰</button>
+  <div class="seg" id="per" role="group" aria-label="Date range">
+    <button data-p="today">Today</button><button data-p="7d">7D</button><button data-p="h1">1st–15th</button><button data-p="m">1st–30th</button><button data-p="custom">Custom</button>
+  </div>
+  <span id="customBox" class="row hide"><input type="date" id="cFrom" aria-label="From" style="width:auto"><input type="date" id="cTo" aria-label="To" style="width:auto"></span>
+  <input type="search" class="search" id="q" placeholder="Search order #, RTO #, AWB, phone or SKU" aria-label="Global search">
+  <div class="who" id="who"></div>
+</div>
+<main class="main" id="view"><div class="empty">Loading Navrang Drapes dashboard…</div></main>
+</div>
+</div>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<div id="lb" role="dialog" aria-label="Photo"><img alt="Returned saree photo"></div>
+
+<script src="config.js"></script>
+<script src="calc.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const badge=(t,cls='')=>`<span class="b ${cls}">${esc(t)}</span>`;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+
+/* ---------- constants ---------- */
+const OWNER_MODS=['ads','profit','rtoloss','pnl','reports','team'];
+const MODS=[
+ ['overview','Overview','M3 12h4l3-8 4 16 3-8h4',['owner','staff','intern']],
+ ['orders','Orders & dispatch','M4 7h16M4 12h16M4 17h10',['owner','staff','intern']],
+ ['calls','Call tracker','M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',['owner','intern']],
+ ['inventory','Inventory & purchases','M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7',['owner','staff','intern']],
+ ['rto','RTO photo log','M4 7h3l2-3h6l2 3h3v12H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',['owner','staff','intern']],
+ ['content','Instagram planner','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8',['owner','intern']],
+ ['ads','Ad spend & targets','M4 20V10m6 10V4m6 16v-7m6 7V8',['owner']],
+ ['profit','Per-product profit','M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',['owner']],
+ ['rtoloss','RTO loss statement','M3 6l7 7 4-4 7 7M21 10v6h-6',['owner']],
+ ['pnl','Accounts & P&L','M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5',['owner']],
+ ['reports','Email reports','M3 6h18v12H3zM3 6l9 7 9-7',['owner']],
+ ['team','Team & roles','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0',['owner']],
+];
+const ROLE_NAME={owner:'Owner / Admin',staff:'In-house staff',intern:'Intern'};
+
+/* ---------- state ---------- */
+Object.assign(S,{orders:[],products:[],shopSynced:null,calls:{},inbound:[],purchases:[],rto:[],ig:[],bank:{hashtags:[],audio:[]},
+ roles:{},costs:null,ads:null,reports:null,loaded:{},route:'overview',per:'7d',cFrom:'',cTo:'',q:'',stageFilter:'',calView:'month',calAnchor:todayKey(),
+ role:'intern',names:{},syncing:false,syncErr:'',loaded:false});
+
+
+/* ---------- period ---------- */
+const isOwnerRole=()=>S.role==='owner';
+
+/* ---------- derived ---------- */
+const stCls=s=>({Delivered:'ok',Cancelled:'bad',RTO:'bad',Placed:'warn','Out for delivery':'info','In transit':'info',Dispatched:'info',Confirmed:'ok',Packed:'neu'}[s]||'');
+
+/* ---------- finance ---------- */
+
+/* ---------- rendering shell ---------- */
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function visibleMods(){return MODS.filter(m=>m[3].includes(S.role))}
+function renderNav(){const mods=visibleMods();let sec='';
+ $('#nav').innerHTML=`<div class="brand"><img class="mark" src="mark.png" alt=""><div><b>Navrang Drapes</b><small>Operations dashboard</small></div></div>`+
+ mods.map(m=>{const own=OWNER_MODS.includes(m[0]);let h='';if(own&&sec!=='o'){sec='o';h=`<div class="sec">Owners only</div>`}
+  return h+`<a href="#${m[0]}" class="${S.route===m[0]?'on':''}" title="${esc(m[1])}">${ico(m[2])}<span class="t">${esc(m[1])}</span></a>`}).join('')+
+ `<div class="foot t">${S.shopSynced?'Shopify synced '+esc(fmtT(S.shopSynced)):'Shopify not synced yet'}<br>Data saved in Google Sheets</div>`}
+function renderWho(){const real=S.me?.role;let h=`<span class="b ${S.role==='owner'?'rani':'info'}">${esc(ROLE_NAME[S.role])}</span>`;
+ if(real==='owner')h+=`<select id="viewAs" aria-label="Preview the dashboard as a role" style="width:auto;min-height:36px;padding:4px 8px"><option value="owner">View as owner</option><option value="staff">Preview as staff</option><option value="intern">Preview as intern</option></select>`;
+ h+=`<span class="small mut">${esc(S.me?.name||'')}</span><button class="sm" id="pwBtn">Password</button><button class="sm" id="outBtn">Log out</button>`;$('#who').innerHTML=h;$('#outBtn').onclick=logout;$('#pwBtn').onclick=openPassword;const va=$('#viewAs');if(va){va.value=S.role;va.onchange=()=>{S.role=va.value;S.viewAs=va.value!=='owner';if(!visibleMods().some(m=>m[0]===S.route))location.hash='overview';render()}}}
+function render(){
+ $$('#per button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.per));$('#customBox').classList.toggle('hide',S.per!=='custom');
+ renderNav();renderWho();
+ const mod=MODS.find(m=>m[0]===S.route)||MODS[0];
+ const v=$('#view');
+ if(!mod[3].includes(S.role)){v.innerHTML=`<div class="lock-msg card"><h2>Not available for your role</h2><p class="mut">This section is limited to ${mod[3].includes('owner')&&mod[3].length===1?'the owners':'other roles'}.</p></div>`;return}
+ const fn=VIEWS[mod[0]];const ae=document.activeElement,aid=ae?.id;
+ v.innerHTML=fn();(BIND[mod[0]]||(()=>{}))();
+ if(aid&&$('#'+aid)&&v.contains($('#'+aid))){const el=$('#'+aid);el.focus();if(el.setSelectionRange&&(el.type==='search'||el.type==='text'))try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}
+}
+let rq=0;function rerender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(document.querySelector('dialog[open]')){renderNav();return}render()})}
+
+/* ---------- common bits ---------- */
+const head=(t,sub,acts='')=>`<div class="head"><div><h1>${esc(t)}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="acts">${acts}</div></div>`;
+const qa={
+ inbound:()=>S.role!=='staff'?'<button class="pri" data-act="inbound">+ Log inbound call</button>':'',
+ rto:'<button class="pri" data-act="rto">+ Log RTO with photo</button>',
+ purchase:()=>S.role!=='intern'?'<button class="pri" data-act="purchase">+ Log purchase</button>':'',
+ ads:()=>isOwnerRole()?'<button class="pri" data-act="ads">+ Log daily ad spend</button>':'',
+ ig:()=>S.role!=='staff'?'<button class="pri" data-act="ig">+ Schedule IG post</button>':'',
+ send:()=>isOwnerRole()?'<button data-act="send">Send report now</button>':'',
+ sync:()=>S.role==='owner'?`<button data-act="sync" ${S.syncing?'disabled':''}>${S.syncing?'Syncing…':'Sync Shopify'}</button>`:''};
+const kpi=(l,v,s='',cls='')=>`<div class="card kpi c3"><div class="l">${esc(l)}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+function syncNote(){if(S.syncErr)return`<div class="alert bad">Shopify sync failed: ${esc(S.syncErr)}</div>`;
+ if(!S.loaded)return`<div class="alert info">Loading orders…</div>`;
+ if(!S.orders.length)return`<div class="alert warn">No Shopify orders loaded yet. ${S.role==='owner'?'Press Sync Shopify, or check the Shopify token in the script settings.':'Shopify syncs automatically every 15 minutes.'}</div>`;return''}
+
+/* ---------- OVERVIEW ---------- */
+const VIEWS={},BIND={};
+VIEWS.overview=()=>{const p=period(),ord=ordersInP(p),disp=dispatchedInP(p);
+ const live=S.orders.filter(o=>!o.x&&!['Delivered'].includes(stageOf(o))&&(Date.now()-new Date(o.t))<60*864e5);
+ const cnt=Object.fromEntries(STAGES.map(s=>[s,0]));live.forEach(o=>{const s=stageOf(o);if(s in cnt)cnt[s]++});
+ cnt.Delivered=S.orders.filter(o=>stageOf(o)==='Delivered'&&inP(dkey(o.f[0].t),p)).length;
+ const pendCalls=S.orders.filter(o=>!o.x&&!o.f?.length&&callOf(o).status!=='completed');
+ const overdue=pendCalls.filter(callOverdue);
+ const led=ledger(p);const low=led.filter(x=>x.flag&&x.status==='ACTIVE');
+ const rtoP=S.rto.filter(r=>inP(dkey(r.t),p));const sameDay=disp.filter(o=>dkey(o.f[0].t)===dkey(o.t)).length;
+ const igWarn=S.ig.filter(g=>g.stage!=='Published'&&g.v&&(stockOf(g.v)??9)<=num(S.lowStock??3));
+ let h=head('Today at Navrang Drapes',`${esc(p[2])} · IST · ${S.orders.length} Shopify orders on file`,qa.inbound()+qa.rto+qa.purchase()+qa.ads()+qa.ig()+qa.send()+qa.sync());
+ h+=syncNote();
+ h+=`<div class="band"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="color:#fff">Order-to-delivery pipeline</h2><span class="small" style="opacity:.8">Open orders from the last 60 days · Delivered counts the selected range</span></div><div class="pipe">${STAGES.map(s=>`<button data-stage="${esc(s)}" class="${s==='RTO'?'rto':''}"><span>${esc(s)}</span><b>${cnt[s]}</b></button>`).join('')}</div></div>`;
+ h+=`<div class="g">`+kpi('Orders placed',ord.length,`${ord.filter(o=>o.cod).length} COD · ${ord.filter(o=>!o.cod).length} prepaid · ${ord.filter(o=>o.x).length} cancelled`)+
+  kpi('Dispatched',disp.length,`${pct(sameDay,disp.length)} same-day dispatch`)+
+  kpi('Calls pending',pendCalls.length,overdue.length?`<span class="neg">${overdue.length} overdue</span>`:'None overdue')+
+  kpi('RTOs received',rtoP.length,`${rtoP.filter(r=>!r.photoId).length} without photo`);
+ if(isOwnerRole()){const P=pnl(p);h+=kpi('Net profit / loss',inr(P.net),`${(P.margin*100).toFixed(1)}% net margin`,P.net>=0?'pos':'neg')+kpi('Ad spend',inr(P.ads),`ROAS ${P.ads?(P.netDisp/P.ads).toFixed(2)+'×':'—'}`)+kpi('Net dispatched revenue',inr(P.netDisp),`${P.dispN} orders`)+kpi('RTO loss',inr(P.rtoL),pct(P.rtoL,P.netDisp)+' of revenue','neg')}
+ h+=`</div><div class="g" style="margin-top:14px">`;
+ h+=`<div class="card c6"><h3>Calls needing attention</h3>${overdue.length||pendCalls.length?`<table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Attempts</th></tr></thead><tbody>${(overdue.length?overdue:pendCalls).slice(0,8).map(o=>{const c=callOf(o);return`<tr class="click" data-order="${esc(o.n)}"><td>${esc(o.n)}</td><td>${esc(o.cust)}</td><td>${badge(CALL_ST[c.status||'pending'][0],CALL_ST[c.status||'pending'][1])}${callOverdue(o)?' '+badge('Overdue','bad'):''}</td><td class="n">${c.attempts||0}/3</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">All customers called.</div>'}</div>`;
+ h+=`<div class="card c6"><h3>Stock alerts</h3>${low.length?`<div class="bars">${low.slice(0,10).map(x=>`<div class="bar"><span>${esc(x.ti)}</span><span>${badge(x.flag,x.live<=0?'bad':'warn')}</span><b class="n">${x.live}</b></div>`).join('')}</div>`:'<div class="empty">No low-stock sarees.</div>'}
+ ${igWarn.length?`<div class="alert warn" style="margin-top:10px">${igWarn.length} planned Instagram post${igWarn.length>1?'s promote':' promotes'} a low or out-of-stock saree.</div>`:''}</div>`;
+ h+=`</div>`;return h};
+BIND.overview=()=>{$$('[data-stage]').forEach(b=>b.onclick=()=>{S.stageFilter=b.dataset.stage;location.hash='orders'});bindCommon()};
+
+/* ---------- ORDERS ---------- */
+VIEWS.orders=()=>{const p=period();
+ let list=S.orders.filter(o=>matchQ(o.n,o.cust,o.ph,o.f?.[0]?.awb,...o.li.map(l=>psku(l.v)),...o.li.map(l=>l.ti)));
+ if(S.stageFilter)list=list.filter(o=>stageOf(o)===S.stageFilter);else list=list.filter(o=>inP(dkey(o.t),p)||(!o.x&&!o.f?.length));
+ const cnt={};S.orders.filter(o=>inP(dkey(o.t),p)).forEach(o=>{const s=stageOf(o);cnt[s]=(cnt[s]||0)+1});
+ let h=head('Orders & dispatch',`Live from Shopify · ${esc(p[2])}${S.stageFilter?' · showing '+esc(S.stageFilter):' · plus every open order'}`,qa.inbound()+qa.sync());
+ h+=syncNote();
+ h+=`<div class="row" style="margin-bottom:12px"><button class="sm ${!S.stageFilter?'pri':''}" data-sf="">All</button>${[...STAGES,'Cancelled'].map(s=>`<button class="sm ${S.stageFilter===s?'pri':''}" data-sf="${esc(s)}">${esc(s)} <span class="mut">${cnt[s]||0}</span></button>`).join('')}</div>`;
+ h+=list.length?`<div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Phone</th><th>Saree</th><th>Payment</th><th>Stage</th><th>Courier / AWB</th><th>Dispatch SLA</th><th>Call</th></tr></thead><tbody>${list.slice(0,300).map(o=>{const s=stageOf(o),[sl,sc]=sla(o),c=callOf(o),f=o.f?.[0];
+  return`<tr class="click" data-order="${esc(o.n)}"><td><b>${esc(o.n)}</b></td><td>${esc(fmtT(o.t))}</td><td>${esc(o.cust)}<div class="small mut">${esc(o.city)}</div></td><td>${esc(o.ph)}</td><td>${o.li.map(l=>`${esc(l.ti)}${l.q>1?' ×'+l.q:''}<div class="small mut">${esc(psku(l.v))}</div>`).join('')}</td><td>${badge(o.cod?'COD':'Prepaid',o.cod?'warn':'ok')} <span class="small">${inr(num(o.cur||o.tot))}</span></td><td>${badge(s,stCls(s))}${o.x&&!c.cancelReason?' '+badge('Reason needed','bad'):''}</td><td>${f?esc(f.co||'')+'<div class="small mut">'+esc(f.awb||'')+'</div>':'<span class="mut">—</span>'}</td><td>${sl!=='—'?badge(sl,sc):'—'}</td><td>${badge(CALL_ST[c.status||'pending'][0],CALL_ST[c.status||'pending'][1])}${callOverdue(o)?' '+badge('Overdue','bad'):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No orders match.</div>';
+ return h};
+BIND.orders=()=>{$$('[data-sf]').forEach(b=>b.onclick=()=>{S.stageFilter=b.dataset.sf;render()});bindCommon()};
+
+/* ---------- CALLS ---------- */
+VIEWS.calls=()=>{const p=period();
+ const out=S.orders.filter(o=>!o.f?.length&&(!o.x||inP(dkey(o.t),p))&&matchQ(o.n,o.cust,o.ph)).sort((a,b)=>callOverdue(b)-callOverdue(a)||new Date(a.t)-new Date(b.t));
+ const done=S.orders.filter(o=>inP(dkey(o.t),p)&&callOf(o).status==='completed').length;
+ const inb=S.inbound.filter(x=>inP(dkey(x.t),p)&&matchQ(x.phone,x.order,x.name)).sort((a,b)=>b.t.localeCompare(a.t));
+ const outc={};S.orders.filter(o=>inP(dkey(o.t),p)).forEach(o=>{const c=callOf(o);if(c.outcome)outc[c.outcome]=(outc[c.outcome]||0)+1});
+ const cr={};S.orders.filter(o=>inP(dkey(o.t),p)).forEach(o=>{const c=callOf(o);if(c.cancelReason)cr[c.cancelReason]=(cr[c.cancelReason]||0)+1});
+ const mx=Math.max(1,...Object.values(outc),...Object.values(cr));
+ let h=head('Customer call tracker',`Outbound confirmation calls for every undispatched order, and every inbound customer call · ${esc(p[2])}`,qa.inbound());
+ h+=`<div class="g">${kpi('To call now',out.filter(o=>!o.x&&callOf(o).status!=='completed').length,`${out.filter(callOverdue).length} overdue`)}${kpi('Calls completed',done,'orders in range')}${kpi('Inbound calls',inb.length,`${inb.filter(x=>x.status!=='Resolved').length} unresolved`)}${kpi('Cancellations',Object.values(cr).reduce((a,b)=>a+b,0),'with a logged reason')}</div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><h3 style="padding:10px 8px 0">Outbound calls</h3><div class="scroll"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Payment</th><th>Call status</th><th>Attempts</th><th>Outcome</th><th>Follow-up</th><th></th></tr></thead><tbody>${out.map(o=>{const c=callOf(o);
+  return`<tr><td><b>${esc(o.n)}</b><div class="small mut">${esc(fmtT(o.t))}</div></td><td>${esc(o.cust)}</td><td><a href="tel:${esc(o.ph)}">${esc(o.ph)}</a></td><td>${badge(o.cod?'COD':'Prepaid',o.cod?'warn':'ok')}</td><td>${badge(CALL_ST[c.status||'pending'][0],CALL_ST[c.status||'pending'][1])}${callOverdue(o)?' '+badge('Overdue','bad'):''}</td><td class="n">${c.attempts||0}/3</td><td>${esc(c.outcome||'—')}${c.cancelReason?`<div class="small neg">${esc(c.cancelReason)}</div>`:''}${c.notes?`<div class="small mut">${esc(c.notes)}</div>`:''}</td><td>${c.callbackAt?esc(fmtT(c.callbackAt)):'—'}</td><td><button class="sm" data-order="${esc(o.n)}">Log call</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mut">No undispatched orders.</td></tr>'}</tbody></table></div></div>`;
+ h+=`<div class="g" style="margin-top:14px"><div class="card c6"><h3>Customer responses</h3>${Object.keys(outc).length?`<div class="bars">${OUTCOMES.filter(k=>outc[k]).map(k=>`<div class="bar"><span>${esc(k)}</span><i style="width:${outc[k]/mx*100}%"></i><b>${outc[k]}</b></div>`).join('')}</div>`:'<div class="empty">No call outcomes logged in this range.</div>'}</div>
+ <div class="card c6"><h3>Cancellation reasons</h3>${Object.keys(cr).length?`<div class="bars">${CANCEL_R.filter(k=>cr[k]).map(k=>`<div class="bar"><span>${esc(k)}</span><i class="r" style="width:${cr[k]/mx*100}%"></i><b>${cr[k]}</b></div>`).join('')}</div>`:'<div class="empty">No cancellations logged in this range.</div>'}</div></div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><h3 style="padding:10px 8px 0">Inbound call log</h3><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Caller</th><th>Phone</th><th>Order</th><th>Inquiry</th><th>Status</th><th>Notes</th><th>Logged by</th></tr></thead><tbody>${inb.map(x=>`<tr class="click" data-inb="${esc(x.id)}"><td>${esc(fmtT(x.t))}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.order||'—')}</td><td>${esc(x.type)}</td><td>${badge(x.status,x.status==='Resolved'?'ok':x.status==='Pending'?'warn':'bad')}</td><td>${esc(x.notes)}</td><td class="small">${esc(nameOf(x.by))}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">No inbound calls logged in this range.</td></tr>'}</tbody></table></div></div>`;
+ return h};
+BIND.calls=()=>{$$('[data-inb]').forEach(r=>r.onclick=()=>openInbound(S.inbound.find(x=>x.id===r.dataset.inb)));bindCommon()};
+
+/* ---------- INVENTORY ---------- */
+VIEWS.inventory=()=>{const p=period();const showDraft=S.showDraft;
+ let led=ledger(p).filter(x=>(showDraft||x.status==='ACTIVE')&&matchQ(x.sku,x.ti,x.v));
+ const pur=S.purchases.filter(x=>inP(x.date,p)&&matchQ(psku(x.v),pname(x.v),x.supplier)).sort((a,b)=>b.date.localeCompare(a.date));
+ const all=ledger(p).filter(x=>x.status==='ACTIVE');
+ let h=head('Inventory & purchases',`Opening stock + purchases − Shopify dispatches + verified RTO restocks = live stock · ${esc(p[2])}`,qa.purchase()+qa.rto);
+ h+=`<div class="g">${kpi('Live units',all.reduce((a,x)=>a+Math.max(0,x.live),0),`${all.length} active sarees`)}${kpi('Out of stock',all.filter(x=>x.live<=0).length,'active listings','neg')}${kpi('Low stock',all.filter(x=>x.flag==='Low stock').length,`≤ ${num(S.lowStock??3)} units`)}${S.role==='intern'?kpi('Units dispatched',all.reduce((a,x)=>a+x.salesP,0),'in this range'):kpi('Units in this range',`+${all.reduce((a,x)=>a+x.purP,0)} / −${all.reduce((a,x)=>a+x.salesP,0)}`,'purchased / dispatched')}</div>`;
+ const pendN=S.purchases.filter(x=>!x.applied).length+S.rto.filter(x=>x.restock&&!x.applied).length;
+ if(pendN)h+=`<div class="alert info" style="margin-top:14px">${pendN} purchase or RTO restock entr${pendN>1?'ies are':'y is'} counted here but not yet added in Shopify. ${isOwnerRole()?'Tick “Added in Shopify” once you update stock there.':'An owner marks them once Shopify stock is updated.'}</div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><div class="row" style="justify-content:space-between;padding:10px 8px 0"><h3>Stock ledger</h3><label class="chk"><input type="checkbox" id="showDraft" ${showDraft?'checked':''}> Include draft products</label></div><div class="scroll"><table class="stack"><thead><tr><th>Saree</th><th>SKU</th><th class="n">Opening</th>${S.role!=='intern'?'<th class="n">+ Purchases</th>':''}<th class="n">− Dispatched</th><th class="n">+ RTO restock</th><th class="n">Live</th><th>Alert</th></tr></thead><tbody>${led.sort((a,b)=>a.live-b.live).map(x=>`<tr><td>${esc(x.ti)}${x.status!=='ACTIVE'?' '+badge('Draft'):''}</td><td class="small">${esc(x.sku||'—')}</td><td class="n">${x.open}</td>${S.role!=='intern'?`<td class="n">${x.purP||''}</td>`:''}<td class="n">${x.salesP||''}</td><td class="n">${x.rtoP||''}</td><td class="n"><b>${x.live}</b>${x.pend+x.rest?`<div class="small mut">Shopify ${x.qty}</div>`:''}</td><td>${x.flag?badge(x.flag,x.live<=0?'bad':'warn'):''}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">No products synced yet.</td></tr>'}</tbody></table></div></div>`;
+ if(S.role!=='intern')h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><h3 style="padding:10px 8px 0">Purchases / stock inward</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Supplier</th><th>Saree</th><th class="n">Qty</th><th>Notes</th><th>Logged by</th><th>Added in Shopify</th></tr></thead><tbody>${pur.map(x=>`<tr><td>${esc(fmtD(x.date))}</td><td>${esc(x.supplier)}</td><td>${esc(pname(x.v))}<div class="small mut">${esc(psku(x.v))}</div></td><td class="n">${esc(x.qty)}</td><td>${esc(x.notes)}</td><td class="small">${esc(nameOf(x.by))}</td><td>${isOwnerRole()?`<label class="chk"><input type="checkbox" data-applied="purchases/${esc(x.id)}" ${x.applied?'checked':''}> Done</label>`:x.applied?badge('Done','ok'):badge('Pending','warn')}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No purchases logged in this range.</td></tr>'}</tbody></table></div></div>`;
+ return h};
+BIND.inventory=()=>{const sd=$('#showDraft');if(sd)sd.onchange=()=>{S.showDraft=sd.checked;render()};bindApplied();bindCommon()};
+function bindApplied(){$$('[data-applied]').forEach(c=>c.onchange=async()=>{try{const [k,id]=c.dataset.applied.split('/');await api('setApplied',{kind:k==='rto'?'rto':'purchases',id,value:c.checked});await refresh()}catch(e){toast('Could not save: '+(e.message||e.code));c.checked=!c.checked}})}
+
+/* ---------- RTO ---------- */
+VIEWS.rto=()=>{const p=period();const list=S.rto.filter(r=>inP(dkey(r.t),p)&&matchQ(r.awb,r.order,psku(r.v),pname(r.v))).sort((a,b)=>b.t.localeCompare(a.t));
+ let h=head('RTO intake & saree photo log','Every returned parcel is logged with its return AWB and a photo of the saree before it goes back on the shelf',qa.rto);
+ h+=`<div class="g">${kpi('RTOs received',list.length,esc(p[2]))}${kpi('Restocked',list.filter(r=>r.restock).length,'added back to live stock')}${kpi('Damaged',list.filter(r=>r.cond==='Damaged').length,'not restocked')}${kpi('Photo missing',list.filter(r=>!r.photoId).length,'needs proof',list.some(r=>!r.photoId)?'neg':'')}</div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Photo</th><th>RTO / return AWB</th><th>Order</th><th>Courier</th><th>Saree</th><th>Condition</th><th>Restock</th><th>Received</th><th>Logged by</th>${isOwnerRole()?'<th>Added in Shopify</th>':''}</tr></thead><tbody>${list.map(r=>`<tr><td>${r.photoId?`<img class="thumb" src="${esc(safeImg(r.thumb))}" data-zoom="${esc(r.photoId)}" alt="Photo of returned saree ${esc(r.awb)}">`:badge('Photo pending','bad')}</td><td><b>${esc(r.awb)}</b></td><td>${esc(r.order)}</td><td>${esc(r.courier)}</td><td>${esc(pname(r.v))}<div class="small mut">${esc(psku(r.v))}</div></td><td>${badge(r.cond,r.cond==='Intact'?'ok':r.cond==='Damaged'?'bad':'warn')}</td><td>${r.restock?badge('Restocked','ok')+`<div class="small mut">${esc(fmtT(r.restockAt))}</div>`:`<button class="sm" data-restock="${esc(r.id)}" ${r.cond==='Damaged'||!r.photoId?'disabled':''}>Verify & restock</button>`}</td><td>${esc(fmtT(r.t))}</td><td class="small">${esc(nameOf(r.by))}</td>${isOwnerRole()?`<td>${r.restock?`<label class="chk"><input type="checkbox" data-applied="rto/${esc(r.id)}" ${r.applied?'checked':''}> Done</label>`:''}</td>`:''}</tr>`).join('')||'<tr><td colspan="10" class="mut">No RTOs logged in this range.</td></tr>'}</tbody></table></div></div>`;
+ return h};
+BIND.rto=()=>{$$('[data-restock]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('restockRto',{id:b.dataset.restock});await refresh();toast('Restocked: live stock +1')}catch(e){toast('Could not save: '+(e.message||e.code));b.disabled=false}});bindApplied();bindCommon()};
+
+/* ---------- CONTENT ---------- */
+VIEWS.content=()=>{const a=S.calAnchor;let days=[];
+ if(S.calView==='month'){const first=a.slice(0,8)+'01';const dow=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7;const start=addDays(first,-dow);days=daysBetween(start,addDays(start,41))}
+ else{const dow=(new Date(a+'T00:00:00Z').getUTCDay()+6)%7;const start=addDays(a,-dow);days=daysBetween(start,addDays(start,6))}
+ const posts=S.ig.filter(g=>matchQ(g.title,g.caption,psku(g.v)));
+ let h=head('Instagram content planner','Plan by pillar and format, keep the pipeline moving, and never promote a saree that is about to run out',qa.ig());
+ h+=`<div class="legend" style="margin-bottom:10px">${Object.entries(PILLARS).map(([k,c])=>`<span style="--c:${c}"><i></i>${esc(k)}</span>`).join('')}</div>`;
+ h+=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row"><button class="sm" id="calPrev" aria-label="Previous">‹</button><h3 style="margin:0">${S.calView==='month'?new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(a+'T00:00:00Z')):'Week of '+fmtD(days[0])}</h3><button class="sm" id="calNext" aria-label="Next">›</button><button class="sm" id="calToday">Today</button></div><div class="seg"><button class="sm ${S.calView==='week'?'on':''}" data-cv="week">Week</button><button class="sm ${S.calView==='month'?'on':''}" data-cv="month">Month</button></div></div>
+ <div class="scroll"><div class="cal" style="min-width:640px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dh">${d}</div>`).join('')}${days.map(k=>{const ps=posts.filter(g=>g.date===k).sort((x,y)=>(x.time||'').localeCompare(y.time||''));
+  return`<div class="d ${k===todayKey()?'today':''} ${S.calView==='month'&&k.slice(5,7)!==a.slice(5,7)?'out':''}" ${S.calView==='week'?'style="min-height:220px"':''}><div class="small mut">${+k.slice(8)}</div>${ps.map(g=>{const st=g.v?stockOf(g.v):null;const w=st!=null&&st<=num(S.lowStock??3);
+   return`<button class="post" style="--c:${PILLARS[g.pillar]||'#888'}" data-ig="${esc(g.id)}">${g.thumb&&S.calView==='week'?`<img src="${esc(safeImg(g.thumb))}" alt="">`:''}${esc(g.time||'')} ${esc(g.format||'')}<br>${esc(g.title)}${w?`<br><span class="b ${st<=0?'bad':'warn'}">${st<=0?'Out of stock':'Low stock '+st}</span>`:''}</button>`}).join('')}</div>`}).join('')}</div></div></div>`;
+ h+=`<h2 style="margin:22px 0 10px">Production pipeline</h2><div class="kan">${IG_STAGES.map(s=>{const ps=posts.filter(g=>(g.stage||IG_STAGES[0])===s).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  return`<div class="col"><h4>${esc(s)} <span class="mut">${ps.length}</span></h4>${ps.map(g=>{const st=g.v?stockOf(g.v):null;return`<div class="kc" style="--c:${PILLARS[g.pillar]||'#888'}" data-ig="${esc(g.id)}" tabindex="0" role="button"><b>${esc(g.title)}</b><div class="small mut">${esc(g.format)} · ${esc(fmtD(g.date))} ${esc(g.time||'')}</div>${g.v?`<div class="small">${esc(pname(g.v))} ${st!=null?badge(st<=0?'Out of stock':st+' in stock',st<=0?'bad':st<=num(S.lowStock??3)?'warn':'ok'):''}</div>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+ const pub=S.ig.filter(g=>g.stage==='Published');const sum=k=>pub.reduce((a,g)=>a+num(g.m?.[k]),0);
+ h+=`<h2 style="margin:22px 0 10px">Performance & attribution</h2><div class="g">${kpi('Reach',sum('reach').toLocaleString('en-IN'),pub.length+' published posts')}${kpi('Avg engagement rate',pub.length?(pub.reduce((a,g)=>a+num(g.m?.er),0)/pub.length).toFixed(1)+'%':'—','')}${kpi('DM inquiries',sum('dms'),'saves '+sum('saves')+' · shares '+sum('shares'))}${kpi('IG-attributed orders',sum('orders'),'link / tag clicks '+sum('clicks'))}</div>
+ <div class="card" style="margin-top:14px;padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Post</th><th>Pillar</th><th>Format</th><th class="n">Reach</th><th class="n">Eng. %</th><th class="n">Saves</th><th class="n">Shares</th><th class="n">Clicks</th><th class="n">DMs</th><th class="n">Orders</th></tr></thead><tbody>${pub.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(g=>`<tr class="click" data-ig="${esc(g.id)}"><td>${esc(g.title)}<div class="small mut">${esc(fmtD(g.date))}</div></td><td>${esc(g.pillar)}</td><td>${esc(g.format)}</td>${['reach','er','saves','shares','clicks','dms','orders'].map(k=>`<td class="n">${esc(g.m?.[k]??'')}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="10" class="mut">Move a post to Published and add its numbers to see performance here.</td></tr>'}</tbody></table></div></div>`;
+ return h};
+BIND.content=()=>{$$('[data-ig]').forEach(b=>{b.onclick=()=>openIg(S.ig.find(g=>g.id===b.dataset.ig));b.onkeydown=e=>{if(e.key==='Enter')b.click()}});
+ $$('[data-cv]').forEach(b=>b.onclick=()=>{S.calView=b.dataset.cv;render()});
+ const step=S.calView==='month'?null:7;
+ $('#calPrev').onclick=()=>{S.calAnchor=step?addDays(S.calAnchor,-7):addDays(S.calAnchor.slice(0,8)+'01',-1);render()};
+ $('#calNext').onclick=()=>{S.calAnchor=step?addDays(S.calAnchor,7):addDays(S.calAnchor.slice(0,8)+'28',5);render()};
+ $('#calToday').onclick=()=>{S.calAnchor=todayKey();render()};bindCommon()};
+
+/* ---------- ADS ---------- */
+function ownerGate(){return''}
+VIEWS.ads=()=>{const p=period();const days=daysBetween(p[0],p[1]);const t=S.ads?.targets||{};const P=pnl(p);
+ const spend=adsTotal(p);const meta=days.reduce((a,k)=>a+num(S.ads?.days?.[k]?.meta),0),goog=days.reduce((a,k)=>a+num(S.ads?.days?.[k]?.google),0);
+ const mtd=daysBetween(todayKey().slice(0,8)+'01',todayKey()).reduce((a,k)=>a+adsDay(k),0);
+ const tgt=num(t.daily)*days.length;const mx=Math.max(1,num(t.daily),...days.map(adsDay));
+ let h=head('Daily ad spend & targets',`Meta (Instagram + Facebook) and Google spend against your targets · ${esc(p[2])}`,qa.ads()+`<button data-act="targets">Set targets</button>`);
+ h+=ownerGate();
+ h+=`<div class="g">${kpi('Ad spend',inr(spend),`Meta ${inr(meta)} · Google ${inr(goog)}`)}${kpi('vs target',tgt?pct(spend,tgt):'—',tgt?`target ${inr(tgt)} for ${days.length} days`:'Set a daily target',tgt&&spend>tgt?'neg':'')}${kpi('Blended ROAS',spend?(P.netDisp/spend).toFixed(2)+'×':'—',num(t.roas)?`target ${num(t.roas)}×`:'dispatched revenue ÷ spend',num(t.roas)&&spend&&P.netDisp/spend<num(t.roas)?'neg':'')}${kpi('Month to date',inr(mtd),num(t.monthly)?`of ${inr(num(t.monthly))} monthly budget (${pct(mtd,num(t.monthly))})`:'no monthly target set')}</div>`;
+ h+=`<div class="card" style="margin-top:14px"><h3>Day by day</h3><p class="small mut" style="margin-top:-6px">Bar is total spend; the line marks the daily target${num(t.daily)?' of '+inr(num(t.daily)):''}.</p><div class="bars">${days.slice().reverse().map(k=>{const d=S.ads?.days?.[k]||{};const v=adsDay(k);const rev=dispatchedInP([k,k]).reduce((a,o)=>a+num(o.cur||o.tot),0);
+  return`<div class="bar" style="grid-template-columns:70px minmax(0,1fr) 200px"><span>${esc(fmtD(k))}</span><span style="position:relative;display:block"><i style="width:${v/mx*100}%;${v>num(t.daily)&&num(t.daily)?'background:var(--bad)':''}"></i>${num(t.daily)?`<span style="position:absolute;top:-3px;bottom:-3px;left:${num(t.daily)/mx*100}%;border-left:2px dashed var(--ink)"></span>`:''}</span><span class="small n">${v?inr(v):'<span class="mut">not logged</span>'} · ROAS ${v?(rev/v).toFixed(1)+'×':'—'} <button class="sm" data-adday="${k}">Edit</button></span></div>`}).join('')}</div></div>`;
+ const alloc={};days.forEach(k=>{const a=S.ads?.days?.[k]?.alloc||{};for(const v in a)alloc[v]=(alloc[v]||0)+num(a[v])});
+ h+=`<div class="card" style="margin-top:14px"><h3>Per-saree ad spend allocation</h3>${Object.keys(alloc).length?`<table class="stack"><thead><tr><th>Saree</th><th class="n">Allocated spend</th><th class="n">Share</th></tr></thead><tbody>${Object.entries(alloc).sort((a,b)=>b[1]-a[1]).map(([v,a])=>`<tr><td>${esc(pname(v))}</td><td class="n">${inr(a)}</td><td class="n">${pct(a,spend)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No spend allocated to specific sarees. Unallocated spend is spread across dispatched units by quantity in the profit view.</div>'}</div>`;
+ return h};
+BIND.ads=()=>{$$('[data-adday]').forEach(b=>b.onclick=()=>openAds(b.dataset.adday));bindCommon()};
+
+/* ---------- PROFIT ---------- */
+VIEWS.profit=()=>{const p=period();const rows=productProfit(p);const T=rows.reduce((a,r)=>{for(const k of['units','price','cogs','pack','ship','ads','net'])a[k]=(a[k]||0)+r[k];return a},{});
+ let h=head('Per-product dispatch profit',`Selling price − saree cost − packaging & tailoring − forward courier & COD fee − allocated ad spend · ${esc(p[2])}`,`<button data-act="costs">Edit costs</button>`+qa.ads());
+ h+=ownerGate();
+ const miss=rows.filter(r=>r.missing);if(miss.length)h+=`<div class="alert warn">${miss.length} saree${miss.length>1?'s have':' has'} no cost price set, so their profit is overstated. Add it under Edit costs.</div>`;
+ h+=`<div class="g">${kpi('Units dispatched',T.units||0,rows.length+' sarees')}${kpi('Net profit',inr(T.net||0),pct(T.net||0,T.price||0)+' margin',(T.net||0)>=0?'pos':'neg')}${kpi('Profit per unit',T.units?inr(T.net/T.units):'—','after ads')}${kpi('Loss-making sarees',rows.filter(r=>r.net<0).length,'in this range',rows.some(r=>r.net<0)?'neg':'')}</div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Saree</th><th class="n">Units</th><th class="n">Selling price</th><th class="n">COGS</th><th class="n">Pack & tailor</th><th class="n">Courier & COD</th><th class="n">Ads</th><th class="n">Net profit</th><th class="n">Margin</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.ti)}${r.missing?' '+badge('No cost','warn'):''}</td><td class="n">${r.units}</td><td class="n">${inr(r.price)}</td><td class="n">${inr(r.cogs)}</td><td class="n">${inr(r.pack)}</td><td class="n">${inr(r.ship)}</td><td class="n">${inr(r.ads)}</td><td class="n ${r.net>=0?'pos':'neg'}"><b>${inr(r.net)}</b><div class="small mut">${inr(r.net/r.units)}/unit</div></td><td class="n">${(r.m*100).toFixed(1)}%</td><td>${badge(r.net>=0?'Profitable':'Loss-making',r.net>=0?'ok':'bad')}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Nothing dispatched in this range.</td></tr>'}</tbody>${rows.length?`<tfoot><tr><td><b>Total</b></td><td class="n">${T.units}</td><td class="n">${inr(T.price)}</td><td class="n">${inr(T.cogs)}</td><td class="n">${inr(T.pack)}</td><td class="n">${inr(T.ship)}</td><td class="n">${inr(T.ads)}</td><td class="n"><b>${inr(T.net)}</b></td><td class="n">${pct(T.net,T.price)}</td><td></td></tr></tfoot>`:''}</table></div></div>`;
+ return h};
+BIND.profit=bindCommon;
+
+/* ---------- RTO LOSS ---------- */
+VIEWS.rtoloss=()=>{const p=period();const P=pnl(p);const rt=S.rto.filter(r=>inP(dkey(r.t),p));
+ const byDay={};rt.forEach(r=>{const k=dkey(r.t);(byDay[k]=byDay[k]||[]).push(r)});
+ let h=head('Daily RTO loss statement','Forward shipping sunk + reverse freight + packaging write-off + dry-clean + damaged saree write-off',`<button data-act="costs">Edit cost defaults</button>`);
+ h+=ownerGate();
+ const tot=rt.map(rtoLoss).reduce((a,v)=>{for(const k in v)a[k]=(a[k]||0)+num(v[k]);return a},{});
+ h+=`<div class="g">${kpi('RTO loss',inr(tot.total||0),esc(p[2]),'neg')}${kpi('% of revenue',pct(tot.total||0,P.netDisp),'net dispatched revenue')}${kpi('RTOs',rt.length,`${rt.filter(r=>r.cond==='Damaged').length} damaged`)}${kpi('Average loss per RTO',rt.length?inr((tot.total||0)/rt.length):'—','')}</div>`;
+ h+=`<div class="card" style="margin-top:14px;padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>RTO / order</th><th class="n">Forward sunk</th><th class="n">Reverse freight</th><th class="n">Packaging</th><th class="n">Dry-clean</th><th class="n">Damaged write-off</th><th class="n">Loss</th></tr></thead><tbody>${Object.keys(byDay).sort().reverse().map(k=>{const rs=byDay[k];const day=rs.reduce((a,r)=>a+rtoLoss(r).total,0);
+  return rs.map(r=>{const v=rtoLoss(r);return`<tr class="click" data-rtol="${esc(r.id)}"><td>${esc(fmtD(k))}</td><td>${esc(r.awb)}<div class="small mut">${esc(r.order)} · ${esc(r.cond)}</div></td><td class="n">${inr(v.fwd)}</td><td class="n">${inr(v.rev)}</td><td class="n">${inr(v.pack)}</td><td class="n">${inr(v.clean)}</td><td class="n">${inr(v.dmg)}</td><td class="n neg">${inr(v.total)}</td></tr>`}).join('')+`<tr><td colspan="7" class="n"><b>${esc(fmtD(k))} total</b> · ${pct(day,dispatchedInP([k,k]).reduce((a,o)=>a+num(o.cur||o.tot),0))} of that day's revenue</td><td class="n neg"><b>${inr(day)}</b></td></tr>`}).join('')||'<tr><td colspan="8" class="mut">No RTOs in this range.</td></tr>'}</tbody></table></div><p class="note" style="padding:0 8px 8px">Click a row to override its amounts. Defaults come from Edit cost defaults.</p></div>`;
+ return h};
+BIND.rtoloss=()=>{$$('[data-rtol]').forEach(r=>r.onclick=()=>openRtoOverride(S.rto.find(x=>x.id===r.dataset.rtol)));bindCommon()};
+
+/* ---------- P&L ---------- */
+VIEWS.pnl=()=>{const p=period();const P=pnl(p);
+ const steps=[['Gross Shopify sales',P.gross,'s'],['Less cancellations',-P.canc],['Less discounts',-P.disc],['Less not yet dispatched',-(P.gross-P.canc-P.disc-P.netDisp)],['Net dispatched revenue',P.netDisp,'s'],['Less COGS',-P.cogs],['Less packaging & tailoring',-P.pack],['Less forward shipping & COD fees',-P.ship],['Less RTO losses',-P.rtoL],['Less ad spend',-P.ads],[`Less fixed overheads (${P.nd} days)`,-P.ohP],['Net profit / loss',P.net,'s']];
+ const mx=Math.max(1,P.gross);let run=0;
+ let h=head(P.net>=0?`${inr(P.net)} net profit`:`${inr(P.net)} net loss`,`Accounts & P&L · ${esc(p[2])} · ${(P.margin*100).toFixed(1)}% net margin on dispatched revenue`,`<button data-act="costs">Edit costs & overheads</button><button data-act="csv">Export CSV</button>`+qa.send());
+ h+=ownerGate();
+ if(P.missing)h+=`<div class="alert warn">${P.missing} dispatched line${P.missing>1?'s have':' has'} no cost price, so COGS is understated.</div>`;
+ h+=`<div class="g"><div class="card c7"><h3>Waterfall</h3><div class="wf">${steps.map(([l,v,s])=>{let a,b;if(s){a=0;b=v;run=v}else{a=run+v;b=run;run=a}const lo=Math.min(a,b),hi=Math.max(a,b);
+  return`<div class="r ${s?'tot':''}"><span>${esc(l)}</span><span class="tr"><i style="left:${Math.max(0,lo)/mx*100}%;width:${Math.max(.4,(hi-Math.max(0,lo))/mx*100)}%;background:${s?(v>=0?'var(--rail)':'var(--bad)'):'var(--rani)'};${s?'':'opacity:.75'}"></i></span><span class="n ${v<0?'neg':''}">${inr(v)}</span></div>`}).join('')}</div></div>
+ <div class="card c5"><h3>Income statement</h3><table><tbody>${steps.map(([l,v,s])=>`<tr><td>${s?'<b>'+esc(l)+'</b>':esc(l)}</td><td class="n ${v<0?'neg':''}">${s?'<b>'+inr(v)+'</b>':inr(v)}</td></tr>`).join('')}<tr><td>Net margin</td><td class="n">${(P.margin*100).toFixed(1)}%</td></tr><tr><td class="small mut">Orders placed / dispatched</td><td class="n small mut">${P.placedN} / ${P.dispN}</td></tr></tbody></table></div></div>`;
+ h+=`<div class="card" style="margin-top:14px"><h3>Daily profit / loss</h3><svg id="trend" width="100%" height="240" role="img" aria-label="Daily net profit or loss bars with breakeven line"></svg><p class="note">Bars above the line are profitable days. Fixed overheads are spread evenly across days.</p></div>`;
+ return h};
+BIND.pnl=()=>{const svg=$('#trend');const draw=()=>{const d=dailyPnl();const W=svg.clientWidth||600,H=240,pl=60,pb=26,pt=10;const vals=d.map(x=>x.net);const mx=Math.max(1,...vals.map(Math.abs));
+  const y=v=>pt+(H-pt-pb)/2-(v/mx)*((H-pt-pb)/2);const bw=(W-pl)/d.length;
+  svg.innerHTML=`<line x1="${pl}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" opacity=".6"/><text x="${pl-6}" y="${y(0)+4}" text-anchor="end">Breakeven</text><text x="${pl-6}" y="${y(mx)+10}" text-anchor="end">${esc(inr(mx))}</text><text x="${pl-6}" y="${y(-mx)}" text-anchor="end">${esc(inr(-mx))}</text>`+
+  d.map((x,i)=>{const v=x.net,yy=Math.min(y(v),y(0)),hh=Math.max(1,Math.abs(y(v)-y(0)));return`<rect x="${pl+i*bw+2}" y="${yy}" width="${Math.max(2,bw-4)}" height="${hh}" rx="3" fill="${v>=0?'var(--ok)':'var(--bad)'}"><title>${esc(fmtD(x.k))}: ${esc(inr(v))}</title></rect>${(d.length<=16||i%Math.ceil(d.length/12)===0)?`<text x="${pl+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${esc(fmtD(x.k))}</text>`:''}`}).join('')};
+ draw();const ro=new ResizeObserver(draw);ro.observe(svg);bindCommon()};
+
+/* ---------- REPORTS ---------- */
+VIEWS.reports=()=>{const r=S.reports||{};
+ let h=head('Automated email reports','HTML summary with a CSV attachment to the owners, on the IST schedule below','');
+ h+=ownerGate();
+ h+=`<div class="g"><div class="card c6"><h3>Recipients</h3><p class="small mut" style="margin-top:-4px">Owner, Divya and Dad. One address per line.</p><textarea id="rcp" rows="4" placeholder="name@example.com">${esc((r.to||[]).join('\n'))}</textarea><div class="row" style="margin-top:8px"><button class="pri" id="saveRcp">Save recipients</button></div></div>
+ <div class="card c6"><h3>Schedule (IST)</h3><table><tbody>
+ <tr><td><b>Daily nightly</b><div class="small mut">Every night, 10:30 PM</div></td><td>${schedBadge('daily')}</td><td><button class="sm" data-send="daily">Send now</button></td></tr>
+ <tr><td><b>Weekly</b><div class="small mut">Sunday, 11:00 PM · last 7 days</div></td><td>${schedBadge('weekly')}</td><td><button class="sm" data-send="weekly">Send now</button></td></tr>
+ <tr><td><b>1st–15th</b><div class="small mut">15th of the month</div></td><td>${schedBadge('h1')}</td><td><button class="sm" data-send="h1">Send now</button></td></tr>
+ <tr><td><b>1st–30th</b><div class="small mut">30th of the month (28th/29th in February)</div></td><td>${schedBadge('m')}</td><td><button class="sm" data-send="m">Send now</button></td></tr>
+ </tbody></table><p class="note">Send now emails from the Gmail account connected to your Claude, to the recipients on the left.</p></div></div>`;
+ h+=`<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Preview</h3><div class="seg">${['daily','weekly','h1','m'].map(k=>`<button class="sm ${S.prev===k?'on':''}" data-prev="${k}">${{daily:'Daily',weekly:'Weekly',h1:'1st–15th',m:'1st–30th'}[k]}</button>`).join('')}</div></div><div id="prevBox" style="background:#fff;color:#111;border-radius:10px;padding:12px;margin-top:10px;overflow:auto"></div></div>`;
+ return h};
+function schedBadge(k){const l=S.reports?.lastSent?.[k];return l?badge('Last sent '+fmtT(l),'ok'):badge('Not sent yet')}
+BIND.reports=()=>{S.prev=S.prev||'daily';$('#saveRcp').onclick=async()=>{const to=$('#rcp').value.split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);const bad=to.filter(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));if(bad.length){toast('Not an email: '+bad[0]);return}
+  try{await api('saveReports',{to});await refresh();toast('Recipients saved')}catch(e){toast('Could not save: '+(e.message||e.code))}};
+ $$('[data-send]').forEach(b=>b.onclick=()=>sendReport(b.dataset.send,b));
+ $$('[data-prev]').forEach(b=>b.onclick=()=>{S.prev=b.dataset.prev;render()});
+ const host=$('#prevBox');const root=host.attachShadow({mode:'open'});root.innerHTML=reportHtml(S.prev);bindCommon()};
+
+/* ---------- TEAM ---------- */
+VIEWS.team=()=>{const us=(S.users||[]).slice().sort((a,b)=>a.role.localeCompare(b.role)||a.name.localeCompare(b.name));
+ let h=head('Team & logins','Create an ID and password for each person and choose their role. Roles are checked by the backend on every request.','');
+ h+=`<div class="g"><div class="card c7"><h3>People</h3><table class="stack"><thead><tr><th>Name</th><th>Login ID</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.name)}</td><td class="small">${esc(u.email)}</td><td><select data-urole="${esc(u.id)}" style="width:auto">${opt([['owner','Owner'],['staff','In-house staff'],['intern','Intern']],u.role)}</select></td><td><label class="chk"><input type="checkbox" data-uactive="${esc(u.id)}" ${u.active?'checked':''}> Active</label></td><td><button class="sm" data-upw="${esc(u.id)}">Reset password</button></td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:12px"><button class="pri" id="addUser">+ Add person</button></div></div>
+ <div class="card c5"><h3>How access works</h3><ol class="small" style="padding-left:18px;margin:0">
+ <li><b>Owners</b> (you, Divya, Dad) see everything, including ad spend, costs, profit, RTO losses and P&L.</li>
+ <li><b>In-house staff</b> see orders, dispatch, stock and RTOs, and can log purchases.</li>
+ <li><b>Interns</b> see orders, calls, stock movement, RTOs and the Instagram planner. They cannot log purchases.</li>
+ <li>The Google Apps Script backend checks the login and role on every request. Financial rows are never sent to a staff or intern browser.</li>
+ <li>All data lives in your Google Sheet. RTO photos are in a Google Drive folder beside it.</li>
+ <li>Five wrong passwords lock that ID for 15 minutes. Logins expire after 6 hours.</li></ol></div></div>`;
+ return h};
+BIND.team=()=>{
+ $$('[data-urole]').forEach(s=>s.onchange=()=>userUpdate({id:s.dataset.urole,role:s.value}));
+ $$('[data-uactive]').forEach(c=>c.onchange=()=>userUpdate({id:c.dataset.uactive,active:c.checked}));
+ $$('[data-upw]').forEach(b=>b.onclick=()=>{const u=S.users.find(x=>x.id===b.dataset.upw);openDlg('upw',`<h2>Reset password · ${esc(u.name)}</h2><label class="req"><span>New temporary password</span><input name="password" type="text" autocomplete="off" minlength="8"></label><p class="small mut">Share it with them privately. They can change it after logging in.</p>`,async v=>{if(v.password.length<8)throw new Error('Use at least 8 characters.');await api('updateUser',{id:u.id,password:v.password});toast('Password reset')})});
+ $('#addUser').onclick=()=>openDlg('adduser',`<h2>Add person</h2><div class="fx"><label class="req"><span>Name</span><input name="name"></label><label class="req"><span>Login ID (email)</span><input name="email" type="email"></label><label class="req"><span>Role</span><select name="role">${opt([['intern','Intern'],['staff','In-house staff'],['owner','Owner']],'intern')}</select></label><label class="req"><span>Temporary password</span><input name="password" type="text" autocomplete="off"></label></div>`,async v=>{need(v.name,'Add a name.');await api('addUser',v);await refresh();toast('Login created for '+v.email)});
+ bindCommon()};
+async function userUpdate(p){try{await api('updateUser',p);await refresh();toast('Saved')}catch(e){toast(e.message);render()}}
+const nameOf=id=>id?(S.names?.[id]||'Team member'):'—';
+
+/* ---------- common bindings ---------- */
+function bindCommon(){
+ $$('#view [data-act]').forEach(b=>b.onclick=()=>({inbound:()=>openInbound(),rto:()=>openRto(),purchase:()=>openPurchase(),ads:()=>openAds(todayKey()),ig:()=>openIg(),send:()=>openSendPick(),sync:()=>syncShopify(true),targets:()=>openTargets(),costs:()=>openCosts(),csv:()=>exportCsv()}[b.dataset.act]||(()=>{}))());
+ $$('#view [data-order]').forEach(r=>r.onclick=e=>{e.stopPropagation();if(S.role==='staff')return;openCall(S.orders.find(o=>o.n===r.dataset.order))});
+ $$('#view [data-zoom]').forEach(i=>i.onclick=async()=>{$('#lb img').src=i.src;$('#lb').style.display='grid';try{const p=await api('photo',{id:i.dataset.zoom});if(/^image\/(jpeg|png|webp|gif)$/.test(p.mime))$('#lb img').src='data:'+p.mime+';base64,'+p.b64}catch{}});
+}
+$('#lb').onclick=()=>{$('#lb').style.display='none'};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').style.display='none'});
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg'),F=$('#dlgForm');let draft=null;
+function openDlg(kind,html,onSubmit,init={}){draft={kind,vals:{},init};F.innerHTML=html+`<div class="row" style="justify-content:flex-end"><button type="button" id="dCancel">Cancel</button><button class="pri" type="submit" id="dOk">Save</button></div><p id="dErr" class="neg small" role="alert"></p>`;
+ F.querySelectorAll('[name]').forEach(el=>{el.id='f_'+el.name});
+ F.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries([...F.querySelectorAll('[name]')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.type==='file'?el.files:el.value]));
+  $('#dOk').disabled=true;$('#dErr').textContent='';try{const r=await onSubmit(fd);if(r===false){$('#dOk').disabled=false;return}dlg.close();draft=null;render()}catch(err){$('#dErr').textContent=err.message||String(err.code||err);$('#dOk').disabled=false}};
+ $('#dCancel').onclick=()=>{dlg.close();draft=null;render()};
+ F.oninput=e=>{if(e.target.name&&e.target.type!=='file')draft.vals[e.target.name]=e.target.type==='checkbox'?e.target.checked:e.target.value};
+ dlg.showModal();}
+dlg.addEventListener('close',()=>{draft=null});
+const opt=(arr,sel)=>arr.map(a=>{const [v,l]=Array.isArray(a)?a:[a,a];return`<option value="${esc(v)}" ${String(sel??'')===String(v)?'selected':''}>${esc(l)}</option>`}).join('');
+const prodOpts=sel=>`<option value="">Choose saree…</option>`+opt(S.products.slice().sort((a,b)=>(a.status!=='ACTIVE')-(b.status!=='ACTIVE')||a.ti.localeCompare(b.ti)).map(p=>[p.v,p.ti+(p.sku?' · '+p.sku:'')+(p.status!=='ACTIVE'?' (draft)':'')]),sel);
+const need=(v,m)=>{if(!String(v??'').trim())throw new Error(m)};
+const stamp=()=>({t:new Date().toISOString(),by:S.myId});
+
+function openCall(o){if(!o)return;const c={status:'pending',attempts:0,...callOf(o)};
+ openDlg('call',`<h2>Call · ${esc(o.n)}</h2><p class="mut" style="margin:0">${esc(o.cust)} · <a href="tel:${esc(o.ph)}">${esc(o.ph)}</a> · ${o.cod?'COD':'Prepaid'} ${inr(num(o.cur||o.tot))}<br>${o.li.map(l=>esc(l.ti)).join(', ')}</p>
+ ${(c.log||[]).length?`<div class="small mut">${c.log.map(l=>`${esc(fmtT(l.t))}: ${esc(l.outcome||l.status)}${l.notes?' — '+esc(l.notes):''}`).join('<br>')}</div>`:''}
+ <div class="fx"><label class="req"><span>Call status</span><select name="status">${opt(Object.entries(CALL_ST).map(([k,v])=>[k,v[0]]),c.status)}</select></label>
+ <label><span>Attempts</span><select name="attempts">${opt([['0','0/3'],['1','1/3'],['2','2/3'],['3','3/3']],String(Math.min(3,(c.attempts||0)+(c.status==='completed'?0:1))))}</select></label>
+ <label class="req"><span>Customer response</span><select name="outcome"><option value="">Choose…</option>${opt(OUTCOMES,c.outcome)}</select></label>
+ <label><span>Callback at (IST)</span><input type="datetime-local" name="callbackAt" value="${esc(c.callbackAt?toLocalInput(c.callbackAt):'')}"></label>
+ <label id="crWrap" class="req"><span>Cancellation reason</span><select name="cancelReason"><option value="">Choose…</option>${opt(CANCEL_R,c.cancelReason)}</select></label>
+ <label class="chk" style="align-self:end"><input type="checkbox" name="packed" ${c.packed?'checked':''}> Packed / tailored, ready to dispatch</label></div>
+ <label><span>Notes</span><textarea name="notes">${esc(c.notes||'')}</textarea></label>`,async v=>{
+  need(v.outcome,'Pick the customer response.');
+  if((v.outcome==='Cancelled'||o.x)&&!v.cancelReason)throw new Error('A cancellation needs a reason.');
+  if(v.status==='callback'&&!v.callbackAt)throw new Error('Set the callback time.');
+  const entry={t:new Date().toISOString(),by:S.myId,status:v.status,outcome:v.outcome,notes:v.notes};
+  const doc={status:v.status,attempts:+v.attempts,outcome:v.outcome,cancelReason:(v.outcome==='Cancelled'||o.x)?v.cancelReason:'',callbackAt:v.callbackAt?fromLocalInput(v.callbackAt):'',packed:!!v.packed,notes:v.notes,order:o.n,updatedAt:entry.t,by:S.myId,log:[...(c.log||[]),entry].slice(-20)};
+  await api('saveCall',{call:doc});await refresh()});
+ const sync=()=>{const oc=F.querySelector('[name=outcome]').value;$('#crWrap').style.display=(oc==='Cancelled'||o.x)?'':'none'};F.querySelector('[name=outcome]').addEventListener('change',sync);sync()}
+const toLocalInput=iso=>{const d=new Date(new Date(iso).getTime()+330*60000);return d.toISOString().slice(0,16)};
+const fromLocalInput=v=>new Date(v+':00+05:30').toISOString();
+
+function openInbound(x){const e=x||{};
+ openDlg('inbound',`<h2>${x?'Inbound call':'Log inbound call'}</h2><div class="fx">
+ <label class="req"><span>Caller name</span><input name="name" value="${esc(e.name||'')}" autocomplete="off"></label>
+ <label class="req"><span>Phone</span><input name="phone" type="tel" value="${esc(e.phone||'')}"></label>
+ <label><span>Linked order</span><input name="order" list="ordList" value="${esc(e.order||'')}" placeholder="#2646"></label>
+ <label class="req"><span>Inquiry / issue</span><select name="type"><option value="">Choose…</option>${opt(INQ,e.type)}</select></label>
+ <label class="req"><span>Resolution status</span><select name="status">${opt(RES,e.status||'Pending')}</select></label>
+ <label><span>Call time (IST)</span><input type="datetime-local" name="when" value="${esc(toLocalInput(e.t||new Date().toISOString()))}"></label></div>
+ <label><span>Notes</span><textarea name="notes">${esc(e.notes||'')}</textarea></label>
+ <datalist id="ordList">${S.orders.slice(0,200).map(o=>`<option value="${esc(o.n)}">${esc(o.cust)}</option>`).join('')}</datalist>`,async v=>{
+  need(v.name,'Add the caller name.');need(v.phone,'Add the phone number.');need(v.type,'Pick the inquiry type.');
+  const ord=v.order.trim()?('#'+v.order.trim().replace(/^#/,'')):'';
+  const doc={name:v.name.trim(),phone:v.phone.trim(),order:ord,type:v.type,status:v.status,notes:v.notes,t:v.when?fromLocalInput(v.when):new Date().toISOString(),by:e.by||S.myId,updatedAt:new Date().toISOString()};
+  await api('saveInbound',{rec:{...doc,id:x?.id}});await refresh()});
+ const ph=F.querySelector('[name=phone]'),od=F.querySelector('[name=order]');ph.addEventListener('change',()=>{if(od.value)return;const d=ph.value.replace(/\D/g,'').slice(-10);const o=d.length===10&&S.orders.find(o=>(o.ph||'').replace(/\D/g,'').endsWith(d));if(o){od.value=o.n;const nm=F.querySelector('[name=name]');if(!nm.value)nm.value=o.cust}})}
+
+function openPurchase(){if(S.role==='intern')return;
+ openDlg('purchase',`<h2>Log purchase / stock inward</h2><div class="fx">
+ <label class="req"><span>Supplier</span><input name="supplier" list="supList" autocomplete="off"></label>
+ <label class="req"><span>Purchase date</span><input type="date" name="date" value="${todayKey()}"></label>
+ <label class="req" style="grid-column:1/-1"><span>Saree / SKU</span><select name="v">${prodOpts()}</select></label>
+ <label class="req"><span>Quantity</span><input type="number" name="qty" min="1" step="1" inputmode="numeric"></label></div>
+ <label><span>Notes</span><textarea name="notes" placeholder="Bill number, colour notes…"></textarea></label>
+ <datalist id="supList">${[...new Set(S.purchases.map(p=>p.supplier))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`,async v=>{
+  need(v.supplier,'Add the supplier.');need(v.v,'Pick the saree.');if(!(+v.qty>0))throw new Error('Quantity must be at least 1.');
+  await api('savePurchase',{rec:{supplier:v.supplier.trim(),date:v.date||todayKey(),v:v.v,qty:+v.qty,notes:v.notes}});await refresh();toast('Purchase logged: +'+v.qty+' units')})}
+
+function openRto(){
+ openDlg('rto',`<h2>Log RTO with photo</h2><div class="fx">
+ <label class="req"><span>RTO number / return AWB</span><input name="awb" autocomplete="off"></label>
+ <label class="req"><span>Original Shopify order</span><input name="order" list="ordList2" placeholder="#2646"></label>
+ <label class="req"><span>Courier partner</span><select name="courier">${opt(COURIERS,'Delhivery')}</select></label>
+ <label class="req"><span>Condition</span><select name="cond">${opt(COND,'Intact')}</select></label>
+ <label class="req" style="grid-column:1/-1"><span>Saree / SKU</span><select name="v">${prodOpts()}</select></label></div>
+ <label class="req"><span>Saree photo</span><input type="file" name="photo" accept="image/*" capture="environment"></label>
+ <img id="rtoPrev" class="thumb lg hide" alt="Preview of the returned saree photo">
+ <label class="chk"><input type="checkbox" name="restock"> Verified, restock to live inventory now</label>
+ <label><span>Notes</span><textarea name="notes"></textarea></label>
+ <datalist id="ordList2">${S.orders.filter(o=>o.f?.length).slice(0,200).map(o=>`<option value="${esc(o.n)}">${esc(o.cust)} · ${esc(o.f[0].awb||'')}</option>`).join('')}</datalist>`,async v=>{
+  need(v.awb,'The RTO number / return AWB is required.');need(v.order,'Add the original order.');need(v.v,'Pick the saree.');
+  const file=v.photo?.[0];if(!file)throw new Error('A photo of the returned saree is required.');
+  if(v.restock&&v.cond==='Damaged')throw new Error('A damaged saree cannot be restocked.');
+  const photo=await photoPayload(file);
+  const now=new Date().toISOString();
+  await api('saveRto',{rec:{awb:v.awb.trim(),order:'#'+v.order.trim().replace(/^#/,''),courier:v.courier,cond:v.cond,v:v.v,restock:!!v.restock,notes:v.notes},photo});await refresh();toast('RTO logged')});
+ const ord=F.querySelector('[name=order]');ord.addEventListener('change',()=>{const o=S.orders.find(o=>o.n==='#'+ord.value.replace(/^#/,''));if(o){const sel=F.querySelector('[name=v]');if(!sel.value&&o.li[0])sel.value=o.li[0].v;if(o.f?.[0]?.co)F.querySelector('[name=courier]').value=COURIERS.includes(o.f[0].co)?o.f[0].co:'Other'}});
+ F.querySelector('[name=photo]').addEventListener('change',e=>{const f=e.target.files[0];const im=$('#rtoPrev');if(f){im.src=URL.createObjectURL(f);im.classList.remove('hide')}else im.classList.add('hide')})}
+async function shrink(file){try{const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch{return file}}
+
+function openIg(g){const e=g||{stage:IG_STAGES[0],date:todayKey(),time:'19:00',pillar:'New saree drops',format:'Reel'};const m=e.m||{};
+ openDlg('ig',`<h2>${g?'Edit post':'Schedule IG post'}</h2><div class="fx">
+ <label class="req" style="grid-column:1/-1"><span>Working title</span><input name="title" value="${esc(e.title||'')}"></label>
+ <label class="req"><span>Content pillar</span><select name="pillar">${opt(Object.keys(PILLARS),e.pillar)}</select></label>
+ <label class="req"><span>Format</span><select name="format">${opt(FORMATS,e.format)}</select></label>
+ <label class="req"><span>Publish date</span><input type="date" name="date" value="${esc(e.date||'')}"></label>
+ <label><span>Time (IST)</span><input type="time" name="time" value="${esc(e.time||'')}"></label>
+ <label><span>Stage</span><select name="stage">${opt(IG_STAGES,e.stage)}</select></label>
+ <label><span>Featured saree</span><select name="v">${prodOpts(e.v)}</select></label></div>
+ <div id="igStock"></div>
+ <label><span>Hook</span><input name="hook" value="${esc(e.hook||'')}" placeholder="First 2 seconds / first line"></label>
+ <label><span>Caption</span><textarea name="caption" rows="4">${esc(e.caption||'')}</textarea></label>
+ <div class="fx"><label><span>Hashtags</span><input name="hashtags" list="tagBank" value="${esc(e.hashtags||'')}"></label><label><span>Audio</span><input name="audio" list="audBank" value="${esc(e.audio||'')}"></label></div>
+ <label><span>Thumbnail</span><input type="file" name="thumbFile" accept="image/*"></label>${e.thumb?`<img class="thumb" src="${esc(safeImg(e.thumb))}" alt="Current thumbnail">`:''}
+ <details ${e.stage==='Published'?'open':''}><summary>Performance numbers</summary><div class="fx" style="margin-top:8px">${[['reach','Reach'],['er','Engagement rate %'],['saves','Saves'],['shares','Shares'],['clicks','Link / product tag clicks'],['dms','DM inquiries'],['orders','IG-attributed Shopify orders']].map(([k,l])=>`<label><span>${l}</span><input type="number" step="any" min="0" name="m_${k}" value="${esc(m[k]??'')}"></label>`).join('')}</div></details>
+ ${g?'<button type="button" class="sm" id="igDel" style="justify-self:start">Delete post</button>':''}
+ <datalist id="tagBank">${(S.bank.hashtags||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="audBank">${(S.bank.audio||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`,async v=>{
+  need(v.title,'Add a title.');need(v.date,'Pick a publish date.');
+  const tf=v.thumbFile?.[0];const thumb=tf?await photoPayload(tf):null;
+  const rec={id:g?.id,title:v.title.trim(),pillar:v.pillar,format:v.format,date:v.date,time:v.time,stage:v.stage,v:v.v,hook:v.hook,caption:v.caption,hashtags:v.hashtags,audio:v.audio,m:Object.fromEntries(['reach','er','saves','shares','clicks','dms','orders'].map(k=>[k,v['m_'+k]===''?null:num(v['m_'+k])]))};
+  await api('saveIg',{rec,thumb});await refresh()});
+ const sv=F.querySelector('[name=v]');const st=()=>{const s=sv.value?stockOf(sv.value):null;$('#igStock').innerHTML=s==null?'':s<=0?`<div class="alert bad">This saree is out of stock. Pick another or restock before posting.</div>`:s<=num(S.lowStock??3)?`<div class="alert warn">Only ${s} left in stock.</div>`:`<div class="small mut">${s} in stock</div>`};sv.addEventListener('change',st);st();
+ const del=$('#igDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await api('deleteIg',{id:g.id});dlg.close();await refresh()}else{del.dataset.sure=1;del.textContent='Tap again to delete'}}}
+
+function openAds(k){if(!isOwnerRole())return;const d=S.ads?.days?.[k]||{};const alloc=Object.entries(d.alloc||{});
+ openDlg('ads',`<h2>Daily ad spend</h2><div class="fx"><label class="req"><span>Date</span><input type="date" name="date" value="${esc(k)}"></label><span></span>
+ <label><span>Meta (Instagram + Facebook) ₹</span><input type="number" min="0" step="any" name="meta" value="${esc(d.meta??'')}"></label>
+ <label><span>Google ₹</span><input type="number" min="0" step="any" name="google" value="${esc(d.google??'')}"></label></div>
+ <h3 style="font-size:17px">Allocate to sarees (optional)</h3>${[0,1,2].map(i=>`<div class="fx"><label><span>Saree</span><select name="av${i}">${prodOpts(alloc[i]?.[0])}</select></label><label><span>₹</span><input type="number" min="0" step="any" name="aa${i}" value="${esc(alloc[i]?.[1]??'')}"></label></div>`).join('')}
+ <label><span>Notes</span><input name="notes" value="${esc(d.notes||'')}"></label>`,async v=>{
+  need(v.date,'Pick a date.');const a={};[0,1,2].forEach(i=>{if(v['av'+i]&&num(v['aa'+i]))a[v['av'+i]]=num(v['aa'+i])});
+  await api('saveAds',{day:v.date,meta:num(v.meta),google:num(v.google),alloc:a,notes:v.notes});await refresh();toast('Ad spend saved')})}
+function openTargets(){const t=S.ads?.targets||{};
+ openDlg('targets',`<h2>Ad targets</h2><div class="fx"><label><span>Daily spend target ₹</span><input type="number" min="0" name="daily" value="${esc(t.daily??'')}"></label><label><span>Monthly budget ₹</span><input type="number" min="0" name="monthly" value="${esc(t.monthly??'')}"></label><label><span>Target ROAS ×</span><input type="number" min="0" step="any" name="roas" value="${esc(t.roas??'')}"></label></div>`,async v=>{
+  await api('saveTargets',{targets:{daily:num(v.daily),monthly:num(v.monthly),roas:num(v.roas)}});await refresh()})}
+function openCosts(){const c=C();const oh=c.overheads||{};const act=S.products.filter(p=>p.status==='ACTIVE');
+ openDlg('costs',`<h2>Costs & overheads</h2><div class="fx">
+ <label><span>Packaging & tailoring per saree ₹</span><input type="number" min="0" name="pack" value="${c.pack}"></label>
+ <label><span>Forward courier per order ₹</span><input type="number" min="0" name="ship" value="${c.ship}"></label>
+ <label><span>COD fee per COD order ₹</span><input type="number" min="0" name="codFee" value="${c.codFee}"></label>
+ <label><span>Reverse RTO freight ₹</span><input type="number" min="0" name="rtoFreight" value="${c.rtoFreight}"></label>
+ <label><span>Dry-clean / refurbish (minor crease) ₹</span><input type="number" min="0" name="dryClean" value="${c.dryClean}"></label>
+ <label><span>Low-stock alert at (units)</span><input type="number" min="0" name="lowStock" value="${esc(S.costs?.lowStock??3)}"></label></div>
+ <h3 style="font-size:17px">Fixed overheads per month</h3><div class="fx">${[['staff','Staff salaries'],['tools','Shopify & tools'],['studio','Studio / rent'],['other','Other']].map(([k,l])=>`<label><span>${l} ₹</span><input type="number" min="0" name="oh_${k}" value="${esc(oh[k]??0)}"></label>`).join('')}</div>
+ <h3 style="font-size:17px">Saree cost price (COGS) per unit</h3><div style="max-height:320px;overflow:auto;display:grid;gap:6px">${act.map(p=>`<label style="grid-template-columns:minmax(0,1fr) 120px;align-items:center;font-weight:500"><span class="small">${esc(p.ti)} <span class="mut">₹${esc(p.price)}</span></span><input type="number" min="0" step="any" name="cg_${esc(p.v)}" value="${esc(cogsOf(p.v)??'')}" placeholder="cost"></label>`).join('')}</div>`,async v=>{
+  const cogs={...(C().cogs||{})};for(const k in v)if(k.startsWith('cg_')){const id=k.slice(3);if(v[k]==='')delete cogs[id];else cogs[id]=num(v[k])}
+  await api('saveCosts',{costs:{pack:num(v.pack),ship:num(v.ship),codFee:num(v.codFee),rtoFreight:num(v.rtoFreight),dryClean:num(v.dryClean),lowStock:num(v.lowStock),overheads:{staff:num(v.oh_staff),tools:num(v.oh_tools),studio:num(v.oh_studio),other:num(v.oh_other)},cogs}});await refresh();toast('Costs saved')})}
+function openRtoOverride(r){if(!r)return;const v=rtoLoss(r);
+ openDlg('rtoov',`<h2>RTO loss · ${esc(r.awb)}</h2><p class="mut" style="margin:0">${esc(r.order)} · ${esc(pname(r.v))} · ${esc(r.cond)}</p><div class="fx">${[['fwd','Forward shipping sunk'],['rev','Reverse RTO freight'],['pack','Packaging write-off'],['clean','Dry-clean / refurbishment'],['dmg','Damaged saree write-off']].map(([k,l])=>`<label><span>${l} ₹</span><input type="number" min="0" step="any" name="${k}" value="${esc(v[k])}"></label>`).join('')}</div>`,async x=>{
+  await api('saveRtoOverride',{id:r.id,v:{fwd:num(x.fwd),rev:num(x.rev),pack:num(x.pack),clean:num(x.clean),dmg:num(x.dmg)}});await refresh()})}
+function openSendPick(){openDlg('send',`<h2>Send report now</h2><label><span>Report</span><select name="type">${opt([['daily','Daily nightly'],['weekly','Weekly (last 7 days)'],['h1','1st–15th'],['m','1st–30th']],'daily')}</select></label><p class="small mut">Goes to: ${esc((S.reports?.to||[]).join(', ')||'no recipients yet. Add them under Email reports.')}</p>`,async v=>{if(!(S.reports?.to||[]).length)throw new Error('Add recipients under Email reports first.');await sendReport(v.type)})}
+
+/* ---------- reports ---------- */
+async function sendReport(t,btn){if(!(S.reports?.to||[]).length){toast('Add recipients first.');throw new Error('Add recipients under Email reports first.')}
+ if(btn)btn.disabled=true;try{const r=await api('sendReport',{kind:t});await refresh();toast('Report sent to '+r.sent+' recipient'+(r.sent>1?'s':''))}catch(e){toast('Not sent: '+e.message);throw e}finally{if(btn)btn.disabled=false}}
+async function exportCsv(){const csv=reportCsv(S.per==='today'?'daily':S.per==='7d'?'weekly':S.per==='h1'?'h1':'m');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`navrang-pnl-${period()[0]}-to-${period()[1]}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function syncShopify(){if(S.syncing)return;S.syncing=true;S.syncErr='';render();try{const r=await api('syncNow');toast(`Synced ${r.orders} orders and ${r.products} products`)}catch(e){S.syncErr=e.message}S.syncing=false;await refresh()}
+
+/* ---------- backend ---------- */
+const API=window.NAVRANG_API||'';
+let token=null;try{token=localStorage.getItem('nd_token')}catch{}
+async function api(action,body={}){if(!API)throw new Error('Backend URL missing in config.js');
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...body})});
+ const j=await r.json();if(!j.ok){if(j.error==='AUTH'){logout(true);throw new Error('Please log in again.')}throw new Error(j.error)}return j.data}
+const safeImg=v=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'')?v:'';
+async function photoPayload(file){const big=await shrinkTo(file,1600,.85),small=await shrinkTo(file,240,.7);
+ const b64=async b=>{const buf=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)};
+ return{full:await b64(big),thumb:'data:image/jpeg;base64,'+await b64(small)}}
+async function shrinkTo(file,max,q){try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',q))}catch{return file}}
+let refreshing=null;
+async function refresh(){if(refreshing)return refreshing;refreshing=(async()=>{try{const d=await api('data');
+ Object.assign(S,{orders:(d.orders||[]).sort((a,b)=>String(b.t).localeCompare(String(a.t))),products:d.products||[],calls:d.calls||{},inbound:d.inbound||[],purchases:d.purchases||[],rto:d.rto||[],ig:d.ig||[],bank:d.bank||{hashtags:[],audio:[]},names:d.names||{},shopSynced:d.shopSynced,syncErr:d.syncErr,lowStock:d.lowStock??3,me:d.me,costs:d.costs||null,ads:d.ads||null,reports:d.reports||null,users:d.users||[],loaded:true});
+ if(!S.viewAs)S.role=d.me.role;if(!visibleMods().some(m=>m[0]===S.route))location.hash='overview';rerender()}catch(e){if(!token)return;toast('Could not load data: '+e.message)}finally{refreshing=null}})();return refreshing}
+function showLogin(msg=''){ $('#app').classList.add('hide');const L=$('#lock');L.classList.remove('hide');
+ L.innerHTML=`<form class="box" id="loginForm"><img src="logo.png" alt="Navrang Drapes" style="width:min(260px,70%);justify-self:center;margin-bottom:6px"><h2 style="color:#fff">Operations login</h2>
+ <input id="lgEmail" type="email" autocomplete="username" placeholder="Login ID (email)" aria-label="Login ID" required style="letter-spacing:0;font-size:17px;text-align:left">
+ <input id="lgPw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required style="letter-spacing:0;font-size:17px;text-align:left">
+ <button class="pri" type="submit" id="lgBtn" style="background:#9d542a;border-color:#9d542a;color:#fff">Log in</button><div class="err" role="alert">${esc(msg)}</div><p style="margin:0;opacity:.7;font-size:14px">Forgot your password? Ask an owner to reset it.</p></form>`;
+ $('#lgEmail').focus();
+ $('#loginForm').onsubmit=async e=>{e.preventDefault();const b=$('#lgBtn');b.disabled=true;b.textContent='Checking…';
+  try{const r=await api('login',{email:$('#lgEmail').value.trim(),password:$('#lgPw').value});token=r.token;try{localStorage.setItem('nd_token',token)}catch{}
+   S.me=r.user;S.role=r.user.role;L.classList.add('hide');L.innerHTML='';$('#app').classList.remove('hide');render();await refresh()}
+  catch(x){L.querySelector('.err').textContent=x.message;b.disabled=false;b.textContent='Log in'}}}
+async function logout(silent){const t=token;token=null;try{localStorage.removeItem('nd_token')}catch{}if(t&&silent!==true)api('logout',{token:t}).catch(()=>{});
+ Object.assign(S,{costs:null,ads:null,reports:null,users:[],orders:[],calls:{},inbound:[],purchases:[],rto:[],ig:[],me:null,viewAs:false});showLogin()}
+function openPassword(){openDlg('pw',`<h2>Change your password</h2><label class="req"><span>Current password</span><input name="old" type="password" autocomplete="current-password"></label><label class="req"><span>New password</span><input name="password" type="password" autocomplete="new-password"></label>`,async v=>{if(v.password.length<8)throw new Error('Use at least 8 characters.');await api('changePassword',v);toast('Password changed')})}
+const IDLE_MS=60*60e3;let lastAct=Date.now();for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{lastAct=Date.now()},true);
+setInterval(()=>{if(!token)return;if(Date.now()-lastAct>IDLE_MS){logout();return}if(document.visibilityState==='visible'&&!document.querySelector('dialog[open]'))refresh()},60e3);
+async function boot(){render();if(!token){showLogin();return}try{S.me=await api('me');S.role=S.me.role;await refresh()}catch(e){if(token)showLogin('Could not reach the backend: '+e.message)}}
+
+/* ---------- routing & top bar ---------- */
+function route(){const h=location.hash.slice(1);S.route=MODS.some(m=>m[0]===h)?h:'overview';if(S.route!=='orders')S.stageFilter='';$('#app').classList.remove('open');render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+$$('#per button').forEach(b=>b.onclick=()=>{S.per=b.dataset.p;render()});
+$('#cFrom').onchange=e=>{S.cFrom=e.target.value;render()};$('#cTo').onchange=e=>{S.cTo=e.target.value;render()};
+let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;const q=S.q.trim();if(q&&['overview','ads','profit','pnl','reports','team','content'].includes(S.route)){const isRto=S.rto.some(r=>matchQ(r.awb));location.hash=isRto&&!S.orders.some(o=>matchQ(o.n,o.ph,o.f?.[0]?.awb))?'rto':'orders'}else render()},200)};
+$('#railBtn').onclick=()=>{const a=$('#app');if(innerWidth<=800)a.classList.toggle('open');else a.classList.toggle('col')};
+try{const s=JSON.parse(localStorage.getItem('nd_prefs')||'{}');if(s.per)S.per=s.per}catch{}
+addEventListener('pagehide',()=>{try{localStorage.setItem('nd_prefs',JSON.stringify({per:S.per}))}catch{}});
+S.route=MODS.some(m=>m[0]===location.hash.slice(1))?location.hash.slice(1):'overview';boot();
+}
+</script>
+</body>
+</html>
