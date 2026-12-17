@@ -365,7 +365,7 @@ function photo_(id) {
 
 /* ---------------- Shopify sync ---------------- */
 
-var OQ = 'query($first:Int,$after:String,$q:String){orders(first:$first,after:$after,sortKey:CREATED_AT,reverse:true,query:$q){pageInfo{hasNextPage endCursor} nodes{id name createdAt cancelledAt cancelReason paymentGatewayNames tags totalPriceSet{shopMoney{amount}} currentTotalPriceSet{shopMoney{amount}} totalDiscountsSet{shopMoney{amount}} customer{displayName} shippingAddress{phone city} phone lineItems(first:10){nodes{title quantity variant{id} discountedTotalSet{shopMoney{amount}}}} fulfillments(first:3){createdAt displayStatus trackingInfo{company number}}}}}';
+var OQ = 'query($first:Int,$after:String,$q:String){orders(first:$first,after:$after,sortKey:CREATED_AT,reverse:true,query:$q){pageInfo{hasNextPage endCursor} nodes{id name createdAt cancelledAt cancelReason paymentGatewayNames tags totalPriceSet{shopMoney{amount}} currentTotalPriceSet{shopMoney{amount}} totalDiscountsSet{shopMoney{amount}} shippingAddress{name phone city} phone lineItems(first:10){nodes{title quantity variant{id} discountedTotalSet{shopMoney{amount}}}} fulfillments(first:3){createdAt displayStatus trackingInfo{company number}}}}}';
 var PQ = 'query($first:Int,$after:String){productVariants(first:$first,after:$after){pageInfo{hasNextPage endCursor} nodes{id sku price inventoryQuantity inventoryItem{unitCost{amount}} product{id title status}}}}';
 
 function gql_(query, variables) {
@@ -415,7 +415,7 @@ function syncShopify() {
         n: o.name, id: gid_(o.id), t: o.createdAt, x: o.cancelledAt || '', xr: o.cancelReason || '',
         cod: (o.paymentGatewayNames || []).some(function (g) { return /cod|cash/i.test(g); }), tags: o.tags || [],
         tot: num_(o.totalPriceSet.shopMoney.amount), cur: num_(o.currentTotalPriceSet.shopMoney.amount), disc: num_(o.totalDiscountsSet.shopMoney.amount),
-        cust: o.customer ? o.customer.displayName : '', ph: (o.shippingAddress && o.shippingAddress.phone) || o.phone || '', city: o.shippingAddress ? o.shippingAddress.city : '',
+        cust: o.shippingAddress ? (o.shippingAddress.name || '') : '', ph: (o.shippingAddress && o.shippingAddress.phone) || o.phone || '', city: o.shippingAddress ? o.shippingAddress.city : '',
         li: o.lineItems.nodes.map(function (l) { return { v: gid_(l.variant && l.variant.id), ti: l.title, q: l.quantity, amt: num_(l.discountedTotalSet.shopMoney.amount) }; }),
         f: (o.fulfillments || []).map(function (f) { var ti = (f.trackingInfo || [])[0] || {}; return { t: f.createdAt, s: f.displayStatus, co: ti.company || '', awb: ti.number || '' }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; })
       };
