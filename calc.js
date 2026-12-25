@@ -52,7 +52,9 @@ function sla(o){const placed=new Date(o.t),f=o.f?.[0];
  const hrs=(Date.now()-placed)/36e5;const h=Math.floor(hrs),m=Math.floor((hrs-h)*60);
  return[`${h}h ${String(m).padStart(2,'0')}m open`,dkey(o.t)===todayKey()?'warn':'bad']}
 function callOf(o){return S.calls[key(o.n)]||{status:'pending',attempts:0}}
-function callOverdue(o){const c=callOf(o);if(o.x||o.f?.length)return false;
+/* Cancellation agreed here but not yet done in Shopify. */
+const cancelAsked=o=>!o.x&&!o.f?.length&&callOf(o).outcome==='Cancelled';
+function callOverdue(o){const c=callOf(o);if(o.x||o.f?.length||cancelAsked(o))return false;
  if(c.status==='callback'&&c.callbackAt&&new Date(c.callbackAt)<Date.now())return true;
  if(c.status==='pending'&&(Date.now()-new Date(o.t))/36e5>2)return true;return false}
 function ordersInP(p=period()){return S.orders.filter(o=>inP(dkey(o.t),p))}
