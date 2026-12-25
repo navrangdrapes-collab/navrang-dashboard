@@ -260,6 +260,10 @@ VIEWS.overview=()=>{const p=period(),ord=ordersInP(p),disp=dispatchedInP(p);
 BIND.overview=()=>{$$('[data-stage]').forEach(b=>b.onclick=()=>{S.stageFilter=b.dataset.stage;location.hash='orders'});bindCommon()};
 
 /* ---------- ORDERS ---------- */
+const canAct=()=>S.role==='owner'||S.role==='staff';
+function orderActs(o){const b=(k,l,cls='')=>`<button class="sm ${cls}" style="white-space:nowrap" data-oa="${k}" data-on="${esc(o.n)}">${l}</button>`;
+ const bs=o.x?(callOf(o).cancelReason?'':b('cancel','Add reason')):o.f?.length?'':cancelAsked(o)?b('cancel','Finish cancelling'):b('dispatch','Dispatch','pri')+b('cancel','Cancel order');
+ return bs?`<div style="display:grid;gap:6px;justify-items:start;min-width:max-content">${bs}</div>`:'<span class="mut">—</span>'}
 VIEWS.orders=()=>{const p=period();
  let list=S.orders.filter(o=>matchQ(o.n,o.cust,o.ph,o.f?.[0]?.awb,...o.li.map(l=>psku(l.v)),...o.li.map(l=>l.ti)));
  if(S.stageFilter)list=list.filter(o=>stageOf(o)===S.stageFilter);else list=list.filter(o=>inP(dkey(o.t),p)||(!o.x&&!o.f?.length));
@@ -267,10 +271,11 @@ VIEWS.orders=()=>{const p=period();
  let h=head('Orders & dispatch',`Live from Shopify · ${esc(p[2])}${S.stageFilter?' · showing '+esc(S.stageFilter):' · plus every open order'}`,qa.inbound()+qa.sync());
  h+=syncNote();
  h+=`<div class="row" style="margin-bottom:12px"><button class="sm ${!S.stageFilter?'pri':''}" data-sf="">All</button>${[...STAGES,'Cancelled'].map(s=>`<button class="sm ${S.stageFilter===s?'pri':''}" data-sf="${esc(s)}">${esc(s)} <span class="mut">${cnt[s]||0}</span></button>`).join('')}</div>`;
- h+=list.length?`<div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Phone</th><th>Saree</th><th>Payment</th><th>Stage</th><th>Courier / AWB</th><th>Dispatch SLA</th><th>Call</th></tr></thead><tbody>${list.slice(0,300).map(o=>{const s=stageOf(o),[sl,sc]=sla(o),c=callOf(o),f=o.f?.[0];
-  return`<tr class="click" data-order="${esc(o.n)}"><td><b>${esc(o.n)}</b></td><td>${esc(fmtT(o.t))}</td><td>${esc(o.cust)}<div class="small mut">${esc(o.city)}</div></td><td>${esc(o.ph)}</td><td>${o.li.map(l=>`${esc(l.ti)}${l.q>1?' ×'+l.q:''}<div class="small mut">${esc(psku(l.v))}</div>`).join('')}</td><td>${badge(o.cod?'COD':'Prepaid',o.cod?'warn':'ok')} <span class="small">${inr(num(o.cur||o.tot))}</span></td><td>${badge(s,stCls(s))}${o.x&&!c.cancelReason?' '+badge('Reason needed','bad'):''}</td><td>${f?esc(f.co||'')+'<div class="small mut">'+esc(f.awb||'')+'</div>':'<span class="mut">—</span>'}</td><td>${sl!=='—'?badge(sl,sc):'—'}</td><td>${badge(CALL_ST[c.status||'pending'][0],CALL_ST[c.status||'pending'][1])}${callOverdue(o)?' '+badge('Overdue','bad'):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No orders match.</div>';
+ h+=list.length?`<div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th>Order</th>${canAct()?'<th>Action</th>':''}<th>Placed</th><th>Customer</th><th>Phone</th><th>Saree</th><th>Payment</th><th>Stage</th><th>Courier / AWB</th><th>Dispatch SLA</th><th>Call</th></tr></thead><tbody>${list.slice(0,300).map(o=>{const s=stageOf(o),[sl,sc]=sla(o),c=callOf(o),f=o.f?.[0];
+  return`<tr class="click" data-order="${esc(o.n)}"><td><b>${esc(o.n)}</b></td>${canAct()?`<td>${orderActs(o)}</td>`:''}<td>${esc(fmtT(o.t))}</td><td>${esc(o.cust)}<div class="small mut">${esc(o.city)}</div></td><td>${esc(o.ph)}</td><td>${o.li.map(l=>`${esc(l.ti)}${l.q>1?' ×'+l.q:''}<div class="small mut">${esc(psku(l.v))}</div>`).join('')}</td><td>${badge(o.cod?'COD':'Prepaid',o.cod?'warn':'ok')} <span class="small">${inr(num(o.cur||o.tot))}</span></td><td>${badge(s,stCls(s))}${o.x&&!c.cancelReason?' '+badge('Reason needed','bad'):''}${cancelAsked(o)?' '+badge('Cancel in Shopify','bad'):''}</td><td>${f?esc(f.co||'')+'<div class="small mut">'+esc(f.awb||'')+'</div>':'<span class="mut">—</span>'}</td><td>${sl!=='—'?badge(sl,sc):'—'}</td><td>${badge(CALL_ST[c.status||'pending'][0],CALL_ST[c.status||'pending'][1])}${callOverdue(o)?' '+badge('Overdue','bad'):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No orders match.</div>';
  return h};
-BIND.orders=()=>{$$('[data-sf]').forEach(b=>b.onclick=()=>{S.stageFilter=b.dataset.sf;render()});bindCommon()};
+BIND.orders=()=>{$$('[data-sf]').forEach(b=>b.onclick=()=>{S.stageFilter=b.dataset.sf;render()});
+ $$('[data-oa]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=S.orders.find(x=>x.n===b.dataset.on);if(o)(b.dataset.oa==='dispatch'?openDispatch:openCancel)(o)});bindCommon()};
 
 /* ---------- CALLS ---------- */
 VIEWS.calls=()=>{const p=period();
@@ -476,6 +481,54 @@ function openCall(o){if(!o)return;const c={status:'pending',attempts:0,...callOf
   const doc={status:v.status,attempts:+v.attempts,outcome:v.outcome,cancelReason:(v.outcome==='Cancelled'||o.x)?v.cancelReason:'',callbackAt:v.callbackAt?fromLocalInput(v.callbackAt):'',packed:!!v.packed,notes:v.notes,order:o.n,updatedAt:entry.t,by:S.myId,log:[...(c.log||[]),entry].slice(-20)};
   await api('saveCall',{call:doc});await refresh()});
  const sync=()=>{const oc=F.querySelector('[name=outcome]').value;$('#crWrap').style.display=(oc==='Cancelled'||o.x)?'':'none'};F.querySelector('[name=outcome]').addEventListener('change',sync);sync()}
+/* Cancelling and AWBs happen in Shopify and Delhivery. These dialogs open them, then read the result back from Shopify. */
+const DELHIVERY='https://one.delhivery.com/';
+const shopOrderUrl=o=>'https://admin.shopify.com/store/nsgkh6-e5/orders/'+encodeURIComponent(o.id);
+const orderLine=o=>`<p class="mut" style="margin:0">${esc(o.cust)}, ${esc(o.city)} · ${esc(o.ph)} · ${o.cod?'COD':'Prepaid'} ${inr(num(o.cur||o.tot))}<br>${o.li.map(l=>esc(l.ti)+(l.q>1?' ×'+l.q:'')).join(', ')}</p>`;
+async function checkOrder(o){const r=await api('checkOrder',{order:o.n});const i=S.orders.findIndex(x=>x.n===o.n);if(i>=0)S.orders[i]=r;return r}
+/* Checks once by itself when the person comes back from the Shopify or Delhivery tab they opened. */
+function checkOnReturn(check){let away=false;const mine=draft;const go=()=>{if(draft!==mine){removeEventListener('focus',go);return}if(away){away=false;check()}};addEventListener('focus',go);return()=>{away=true}}
+
+function openCancel(o){const c=callOf(o),asked=cancelAsked(o);
+ openDlg('cancel',`<h2>${o.x?'Cancellation reason':'Cancel order'} · ${esc(o.n)}</h2>${orderLine(o)}
+ <label class="req"><span>Cancellation reason</span><select name="reason"><option value="">Choose…</option>${opt(CANCEL_R,c.cancelReason)}</select></label>
+ <label><span>Notes</span><textarea name="notes"></textarea></label>
+ ${o.x?'<p class="note" style="margin:0">Already cancelled in Shopify. Only the reason is missing.</p>':`<p class="note" style="margin:0">Saving opens this order in Shopify. There, choose <b>More actions → Cancel order</b> and decide the refund and restock.</p>
+ <div class="row"><button type="button" class="sm" id="cxCheck">Check Shopify now</button>${asked?'<button type="button" class="sm" id="cxKeep">Keep this order</button>':''}<span id="cxMsg" class="small" role="status"></span></div>`}`,async v=>{
+  need(v.reason,'Pick the cancellation reason.');
+  const tab=o.x?null:window.open('','_blank');
+  try{await api('cancelOrder',{order:o.n,reason:v.reason,notes:v.notes.trim()})}catch(e){tab?.close();throw e}
+  if(o.x){await refresh();toast('Reason saved');return}
+  if(tab){tab.opener=null;tab.location.href=shopOrderUrl(o);left()}
+  S.calls[key(o.n)]={...callOf(o),order:o.n,outcome:'Cancelled',cancelReason:v.reason};
+  msg(tab?'Reason saved. Cancel the order in the Shopify tab, then come back here.':'Reason saved, but the browser blocked the Shopify tab. Allow pop-ups and press the button again.');return false});
+ if(o.x)return;
+ $('#dOk').textContent='Save and open Shopify';$('#dCancel').textContent='Close';
+ const msg=t=>{const m=$('#cxMsg');if(m)m.textContent=t};
+ const check=async()=>{const b=$('#cxCheck');if(!b||b.disabled)return;b.disabled=true;msg('Checking Shopify…');const mine=draft;
+  try{const r=await checkOrder(o);if(draft!==mine)return;
+   if(r.x&&callOf(o).cancelReason){dlg.close();render();toast(o.n+' is cancelled in Shopify');refresh()}
+   else if(r.x){dlg.addEventListener('close',()=>{render();openCancel(r)},{once:true});dlg.close()}
+   else msg('Not cancelled in Shopify yet.')}catch(e){if(draft===mine)msg(e.message)}b.disabled=false};
+ const left=checkOnReturn(check);$('#cxCheck').onclick=check;
+ const k=$('#cxKeep');if(k)k.onclick=async()=>{k.disabled=true;try{await api('keepOrder',{order:o.n});dlg.close();await refresh();toast(o.n+' stays open')}catch(e){msg(e.message);k.disabled=false}}}
+
+function openDispatch(o){const s=stageOf(o);
+ openDlg('dispatch',`<h2>Dispatch · ${esc(o.n)}</h2>${orderLine(o)}
+ ${s==='Placed'?'<div class="alert warn" style="margin:0">This COD order has not been confirmed on a call yet.</div>':''}
+ <ol style="margin:0;padding-left:20px"><li>Open Delhivery One and go to <b>Orders → Forward Orders → Pending</b>.</li><li>Select order <b>${esc(o.n)}</b> and click <b>Get AWB number</b>.</li><li>Come back here. The AWB is picked up through Shopify.</li></ol>
+ <div class="row"><button type="button" class="sm" id="dpCopy">Copy order number</button><button type="button" class="sm" id="dpCheck">Check for AWB</button></div><p id="dpMsg" class="small" role="status" style="margin:0"></p>`,async()=>{
+  const w=window.open(DELHIVERY,'_blank');if(w)w.opener=null;left();
+  msg(w?'Delhivery One is open in a new tab.':'The browser blocked the Delhivery tab. Allow pop-ups and press the button again.');return false});
+ $('#dOk').textContent='Open Delhivery One';$('#dCancel').textContent='Close';
+ const msg=t=>{const m=$('#dpMsg');if(m)m.textContent=t};
+ const check=async()=>{const b=$('#dpCheck');if(!b||b.disabled)return;b.disabled=true;msg('Checking for the AWB…');const mine=draft;
+  try{const r=await checkOrder(o);if(draft!==mine)return;const f=r.f?.[0];
+   if(r.x){dlg.close();render();toast(o.n+' was cancelled in Shopify');return}
+   if(f?.awb){dlg.close();render();toast(`${o.n} dispatched · ${f.co} AWB ${f.awb}`);refresh();return}
+   msg(f?'Shopify shows this order as fulfilled, but without an AWB.':'No AWB yet. Delhivery can take a few minutes to send it to Shopify. The 15-minute sync will also pick it up.')}catch(e){if(draft===mine)msg(e.message)}b.disabled=false};
+ const left=checkOnReturn(check);$('#dpCheck').onclick=check;
+ $('#dpCopy').onclick=async()=>{try{await navigator.clipboard.writeText(key(o.n));msg('Copied '+key(o.n))}catch{msg('Could not copy. The order number is '+o.n)}}}
 const toLocalInput=iso=>{const d=new Date(new Date(iso).getTime()+330*60000);return d.toISOString().slice(0,16)};
 const fromLocalInput=v=>new Date(v+':00+05:30').toISOString();
 

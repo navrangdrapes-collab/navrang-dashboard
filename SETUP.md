@@ -89,4 +89,6 @@ Google allows about 100 emails a day from a free Gmail account through scripts, 
 - **No Shopify data**: check the Script properties, then run **Navrang Drapes → Sync Shopify now** in the Sheet. Any error is shown at the top of the dashboard.
 - **The website is down**: your data is safe in the Sheet. You can also open the Sheet directly.
 - **Orders before 1 January 2027 are missing**: they are hidden on purpose for the fresh start. They are still in the Orders tab of the Sheet and in Shopify. To change the date, edit `START_AT` in `Code.gs` and deploy a new version.
+- **Cancelling an order (staff and owners)**: on Orders & dispatch, press **Cancel order**, pick the reason, then cancel it in the Shopify tab that opens. Staff need their own Shopify login with permission to cancel orders.
+- **Dispatching an order (staff and owners)**: press **Dispatch**, open Delhivery One and click **Get AWB number** for the order. The AWB comes back through Shopify, so the Delhivery app must stay connected to the store.
 - **Backup**: in Google Sheets, **File → Version history** lets you go back to any earlier state. **File → Download → Excel** gives you an offline copy.

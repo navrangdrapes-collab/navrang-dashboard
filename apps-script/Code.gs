@@ -236,6 +236,9 @@ function route_(req) {
         if (String(req.password || '').length < 8) throw new Error('Use at least 8 characters.');
         u.salt = uid_(); u.hash = hash_(u.salt, req.password); upsert_('Users', 'id', u); audit_(u, 'changePassword', ''); return true;
       case 'saveCall': need_(u, ['owner', 'intern']); return saveCall_(u, req.call);
+      case 'cancelOrder': need_(u, ['owner', 'staff']); return cancelOrder_(u, req.order, req.reason, req.notes);
+      case 'keepOrder': need_(u, ['owner', 'staff']); return keepOrder_(u, req.order);
+      case 'checkOrder': need_(u, ['owner', 'staff']); return checkOrder_(u, req.order);
       case 'saveInbound': need_(u, ['owner', 'intern']); return saveInbound_(u, req.rec);
       case 'savePurchase': need_(u, ['owner', 'staff']); return savePurchase_(u, req.rec);
       case 'saveRto': return saveRto_(u, req.rec, req.photo);
@@ -263,13 +266,15 @@ function data_(u) {
   var role = u.role, owner = role === 'owner';
   var users = rows_('Users');
   var calls = {}; rows_('Calls').forEach(function (c) { calls[String(c.order).replace('#', '')] = c; });
+  // staff see where each order stands, not the call notes or history
+  var brief = {}; Object.keys(calls).forEach(function (k) { var c = calls[k]; brief[k] = { order: c.order, status: c.status, attempts: c.attempts, outcome: c.outcome, cancelReason: c.cancelReason, callbackAt: c.callbackAt, packed: c.packed }; });
   var purchases = rows_('Purchases');
   if (role === 'intern') purchases = purchases.map(function (p) { return { id: p.id, date: p.date, v: p.v, qty: p.qty, applied: p.applied }; });
   var d = {
     me: publicUser_(u),
     orders: visibleOrders_(),
     products: rows_('Products'),
-    calls: role === 'staff' ? {} : calls,
+    calls: role === 'staff' ? brief : calls,
     inbound: role === 'staff' ? [] : rows_('Inbound'),
     purchases: purchases,
     rto: rows_('RTO'),
@@ -310,6 +315,47 @@ function saveCall_(u, c) {
   upsert_('Calls', 'order', { order: c.order, status: c.status, attempts: Math.min(3, +c.attempts || 0), outcome: c.outcome, cancelReason: c.cancelReason || '', callbackAt: c.callbackAt || '', packed: !!c.packed, notes: c.notes || '', log: log, by: u.id, updatedAt: now });
   audit_(u, 'saveCall', c.order + ' ' + c.outcome);
   return true;
+}
+function order_(n) {
+  var o = rows_('Orders').filter(function (x) { return x.n === n; })[0];
+  if (!o) throw new Error('Order not found.');
+  return o;
+}
+/** Records why an order is cancelled. The cancellation itself is done in Shopify and arrives with the sync. */
+function cancelOrder_(u, n, reason, notes) {
+  if (CANCEL_R.indexOf(reason) < 0) throw new Error('A cancellation needs a reason.');
+  var o = order_(n);
+  if (!o.x && o.f && o.f.length) throw new Error('This order is already dispatched, so it cannot be cancelled. Log it as an RTO if it comes back.');
+  var c = rows_('Calls').filter(function (x) { return x.order === n; })[0] || { order: n, status: 'pending', attempts: 0 };
+  var now = new Date().toISOString();
+  c.outcome = 'Cancelled'; c.cancelReason = reason; c.packed = false;
+  if (notes) c.notes = String(notes).slice(0, 500);
+  c.log = (c.log || []).concat([{ t: now, by: u.id, status: c.status, outcome: 'Cancelled', notes: [reason, notes].filter(String).join(': ') }]).slice(-20);
+  c.by = u.id; c.updatedAt = now;
+  upsert_('Calls', 'order', c); audit_(u, 'cancelOrder', n + ' ' + reason); return true;
+}
+/** Undoes cancelOrder_ while the order is still open in Shopify, going back to the last customer response. */
+function keepOrder_(u, n) {
+  if (order_(n).x) throw new Error('This order is already cancelled in Shopify.');
+  var c = rows_('Calls').filter(function (x) { return x.order === n; })[0];
+  if (!c || c.outcome !== 'Cancelled') return true;
+  var now = new Date().toISOString();
+  var before = (c.log || []).filter(function (l) { return l.outcome && l.outcome !== 'Cancelled'; }).pop();
+  c.outcome = before ? before.outcome : ''; c.cancelReason = '';
+  c.log = (c.log || []).concat([{ t: now, by: u.id, status: c.status, outcome: c.outcome, notes: 'Cancellation withdrawn' }]).slice(-20);
+  c.by = u.id; c.updatedAt = now;
+  upsert_('Calls', 'order', c); audit_(u, 'keepOrder', n); return true;
+}
+/** Reads one order from Shopify now, instead of waiting for the 15-minute sync. */
+function checkOrder_(u, n) {
+  var old = order_(n);
+  var node = gql_('query($id:ID!){order(id:$id){' + OF + '}}', { id: 'gid://shopify/Order/' + old.id }).order;
+  if (!node) throw new Error('Shopify no longer has this order.');
+  var o = orderRow_(node);
+  upsert_('Orders', 'n', o);
+  if (o.f.length && !(old.f && old.f.length)) audit_(u, 'dispatched', n + ' ' + o.f[0].co + ' ' + o.f[0].awb);
+  if (o.x && !old.x) audit_(u, 'cancelled in Shopify', n);
+  return o;
 }
 function saveInbound_(u, r) {
   if (!r.name || !r.phone || !r.type) throw new Error('Name, phone and inquiry type are required.');
@@ -393,7 +439,8 @@ function photo_(id) {
 
 /* ---------------- Shopify sync ---------------- */
 
-var OQ = 'query($first:Int,$after:String,$q:String){orders(first:$first,after:$after,sortKey:CREATED_AT,reverse:true,query:$q){pageInfo{hasNextPage endCursor} nodes{id name createdAt cancelledAt cancelReason paymentGatewayNames tags totalPriceSet{shopMoney{amount}} currentTotalPriceSet{shopMoney{amount}} totalDiscountsSet{shopMoney{amount}} shippingAddress{name phone city} phone lineItems(first:10){nodes{title quantity variant{id} discountedTotalSet{shopMoney{amount}}}} fulfillments(first:3){createdAt displayStatus trackingInfo{company number}}}}}';
+var OF = 'id name createdAt cancelledAt cancelReason paymentGatewayNames tags totalPriceSet{shopMoney{amount}} currentTotalPriceSet{shopMoney{amount}} totalDiscountsSet{shopMoney{amount}} shippingAddress{name phone city} phone lineItems(first:10){nodes{title quantity variant{id} discountedTotalSet{shopMoney{amount}}}} fulfillments(first:3){createdAt displayStatus trackingInfo{company number}}';
+var OQ = 'query($first:Int,$after:String,$q:String){orders(first:$first,after:$after,sortKey:CREATED_AT,reverse:true,query:$q){pageInfo{hasNextPage endCursor} nodes{' + OF + '}}}';
 var PQ = 'query($first:Int,$after:String){productVariants(first:$first,after:$after){pageInfo{hasNextPage endCursor} nodes{id sku price inventoryQuantity inventoryItem{unitCost{amount}} product{id title status}}}}';
 
 function gql_(query, variables) {
@@ -429,6 +476,17 @@ function shopifyToken_(store) {
 function num_(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
 function gid_(g) { return String(g || '').split('/').pop(); }
 
+function orderRow_(o) {
+  return {
+    n: o.name, id: gid_(o.id), t: o.createdAt, x: o.cancelledAt || '', xr: o.cancelReason || '',
+    cod: (o.paymentGatewayNames || []).some(function (g) { return /cod|cash/i.test(g); }), tags: o.tags || [],
+    tot: num_(o.totalPriceSet.shopMoney.amount), cur: num_(o.currentTotalPriceSet.shopMoney.amount), disc: num_(o.totalDiscountsSet.shopMoney.amount),
+    cust: o.shippingAddress ? (o.shippingAddress.name || '') : '', ph: (o.shippingAddress && o.shippingAddress.phone) || o.phone || '', city: o.shippingAddress ? o.shippingAddress.city : '',
+    li: o.lineItems.nodes.map(function (l) { return { v: gid_(l.variant && l.variant.id), ti: l.title, q: l.quantity, amt: num_(l.discountedTotalSet.shopMoney.amount) }; }),
+    f: (o.fulfillments || []).map(function (f) { var ti = (f.trackingInfo || [])[0] || {}; return { t: f.createdAt, s: f.displayStatus, co: ti.company || '', awb: ti.number || '' }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; })
+  };
+}
+
 function syncShopify() {
   var props = PropertiesService.getScriptProperties();
   try {
@@ -438,16 +496,7 @@ function syncShopify() {
       d = gql_(OQ, { first: 100, after: after, q: "created_at:>='" + since + "T00:00:00+05:30'" }).orders;
       orders = orders.concat(d.nodes); if (!d.pageInfo.hasNextPage) break; after = d.pageInfo.endCursor;
     }
-    var list = orders.map(function (o) {
-      return {
-        n: o.name, id: gid_(o.id), t: o.createdAt, x: o.cancelledAt || '', xr: o.cancelReason || '',
-        cod: (o.paymentGatewayNames || []).some(function (g) { return /cod|cash/i.test(g); }), tags: o.tags || [],
-        tot: num_(o.totalPriceSet.shopMoney.amount), cur: num_(o.currentTotalPriceSet.shopMoney.amount), disc: num_(o.totalDiscountsSet.shopMoney.amount),
-        cust: o.shippingAddress ? (o.shippingAddress.name || '') : '', ph: (o.shippingAddress && o.shippingAddress.phone) || o.phone || '', city: o.shippingAddress ? o.shippingAddress.city : '',
-        li: o.lineItems.nodes.map(function (l) { return { v: gid_(l.variant && l.variant.id), ti: l.title, q: l.quantity, amt: num_(l.discountedTotalSet.shopMoney.amount) }; }),
-        f: (o.fulfillments || []).map(function (f) { var ti = (f.trackingInfo || [])[0] || {}; return { t: f.createdAt, s: f.displayStatus, co: ti.company || '', awb: ti.number || '' }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; })
-      };
-    });
+    var list = orders.map(orderRow_);
     var vars = []; after = null;
     for (i = 0; i < 6; i++) {
       d = gql_(PQ, { first: 100, after: after }).productVariants;
