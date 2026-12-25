@@ -230,6 +230,7 @@ const qa={
 const kpi=(l,v,s='',cls='')=>`<div class="card kpi c3"><div class="l">${esc(l)}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
 function syncNote(){if(S.syncErr)return`<div class="alert bad">Shopify sync failed: ${esc(S.syncErr)}</div>`;
  if(!S.loaded)return`<div class="alert info">Loading orders…</div>`;
+ if(!S.orders.length&&S.shopSynced)return`<div class="alert info">No orders yet since the fresh start. New Shopify orders appear within 15 minutes.</div>`;
  if(!S.orders.length)return`<div class="alert warn">No Shopify orders loaded yet. ${S.role==='owner'?'Press Sync Shopify, or check the Shopify token in the script settings.':'Shopify syncs automatically every 15 minutes.'}</div>`;return''}
 
 /* ---------- OVERVIEW ---------- */

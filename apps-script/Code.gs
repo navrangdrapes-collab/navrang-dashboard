@@ -32,6 +32,8 @@ var JSON_COLS = { tags: 1, li: 1, f: 1, log: 1, m: 1, alloc: 1, value: 1 };
 var BOOL_COLS = { cod: 1, packed: 1, applied: 1, restock: 1, active: 1 };
 var NUM_COLS = { tot: 1, cur: 1, disc: 1, price: 1, qty: 1, attempts: 1, meta: 1, google: 1, cost: 1, fwd: 1, rev: 1, pack: 1, clean: 1, dmg: 1 };
 var SESSION_HOURS = 6;
+/** Orders placed before this moment are hidden once it arrives (1 January 2027, 00:00 IST). They stay in the Orders tab. */
+var START_AT = '2027-01-01T00:00:00+05:30';
 
 /* ---------------- setup ---------------- */
 
@@ -121,6 +123,11 @@ function rows_(name) {
   return sh.getRange(2, 1, last - 1, cols.length).getValues().map(function (r) {
     var o = {}; cols.forEach(function (c, i) { o[c] = decode_(c, r[i]); }); return o;
   });
+}
+function visibleOrders_() {
+  var start = new Date(START_AT).getTime(), all = rows_('Orders');
+  if (Date.now() < start) return all;
+  return all.filter(function (o) { return new Date(o.t).getTime() >= start; });
 }
 function upsert_(name, keyCol, obj) {
   var sh = sheet_(name), cols = SHEETS[name], ki = cols.indexOf(keyCol), last = sh.getLastRow();
@@ -260,7 +267,7 @@ function data_(u) {
   if (role === 'intern') purchases = purchases.map(function (p) { return { id: p.id, date: p.date, v: p.v, qty: p.qty, applied: p.applied }; });
   var d = {
     me: publicUser_(u),
-    orders: rows_('Orders'),
+    orders: visibleOrders_(),
     products: rows_('Products'),
     calls: role === 'staff' ? {} : calls,
     inbound: role === 'staff' ? [] : rows_('Inbound'),
@@ -467,7 +474,7 @@ function syncShopify() {
 
 function loadCalcState_() {
   var calls = {}; rows_('Calls').forEach(function (c) { calls[String(c.order).replace('#', '')] = c; });
-  S = { orders: rows_('Orders'), products: rows_('Products'), calls: calls, inbound: rows_('Inbound'), purchases: rows_('Purchases'),
+  S = { orders: visibleOrders_(), products: rows_('Products'), calls: calls, inbound: rows_('Inbound'), purchases: rows_('Purchases'),
     rto: rows_('RTO'), ig: rows_('IG'), costs: finCosts_(), ads: finAds_(), reports: setting_('reports', {}), per: '7d', q: '',
     shopSynced: PropertiesService.getScriptProperties().getProperty('LAST_SYNC') || '' };
   S.lowStock = S.costs.lowStock || 3;

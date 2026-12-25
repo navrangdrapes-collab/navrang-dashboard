@@ -88,4 +88,5 @@ Google allows about 100 emails a day from a free Gmail account through scripts, 
 - **Locked out after wrong passwords**: wait 15 minutes, or ask an owner to reset the password.
 - **No Shopify data**: check the Script properties, then run **Navrang Drapes → Sync Shopify now** in the Sheet. Any error is shown at the top of the dashboard.
 - **The website is down**: your data is safe in the Sheet. You can also open the Sheet directly.
+- **Orders before 1 January 2027 are missing**: they are hidden on purpose for the fresh start. They are still in the Orders tab of the Sheet and in Shopify. To change the date, edit `START_AT` in `Code.gs` and deploy a new version.
 - **Backup**: in Google Sheets, **File → Version history** lets you go back to any earlier state. **File → Download → Excel** gives you an offline copy.
